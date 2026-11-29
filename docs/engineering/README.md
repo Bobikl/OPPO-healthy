@@ -17,6 +17,8 @@
 | [本次变更](changes/20261024-engineering-baseline.json) | 规范和质量门禁建立的具体记录 |
 | [领域审查计划](AUDIT_PLAN.md) | 分批审查边界、完成标准和进度 |
 | [问题台账](audits/FINDINGS.md) | 有稳定编号的事实、整改与验证状态 |
+| [开源与第三方材料边界](audits/08-publication-boundary.md) | 逆向重实现案例、材料清单、源码／APK／历史处置建议与待确认许可 |
+| [当前源码与 APK 分发路线](../../DISTRIBUTION.md) | 维护者选定的完整实现分发、非商业源码可见许可及第三方核对状态 |
 | [领域 02—07](AUDIT_PLAN.md) | 存储、同步、连接、设置、分析与依赖关键边界的首轮审查 |
 | [资料来源](SOURCES.md) | 公开工程资料与本项目采用方式 |
 

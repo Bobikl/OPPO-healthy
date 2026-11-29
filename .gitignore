@@ -3,6 +3,9 @@
 !/.gitattributes
 !/README.md
 !/CHANGELOG.md
+!/LICENSE.md
+!/THIRD_PARTY_MATERIALS.md
+!/DISTRIBUTION.md
 !/standalone-relay/
 /standalone-relay/*
 !/standalone-relay/app/

@@ -1,0 +1,41 @@
+{
+  "id": "20261129-publication-boundary",
+  "goal": "厘清逆向适配项目的自主源码、官方提取材料、第三方开源依赖和 APK 分发边界，形成可审阅的处置方案",
+  "kind": "docs",
+  "risk": "low",
+  "scope": [
+    "docs/engineering/audits/08-publication-boundary.md",
+    "docs/engineering/audits/publication-materials-20261129.json",
+    "docs/engineering/audits/FINDINGS.md",
+    "docs/engineering/README.md",
+    "docs/engineering/changes/20261129-publication-boundary.json"
+  ],
+  "domains": ["D00", "D07"],
+  "acceptance": [
+    "材料盘点来自本次 Git 跟踪集合，二进制路径、大小和 SHA-256 可复核，成品 APK 结构与构建脚本对应",
+    "区分自主、提取、待查与第三方开源材料，不将未知分发权表述为已授权或已侵权",
+    "提供一手项目实例、现状说明草案与源码、成品、历史三个处置层次",
+    "中文 UTF-8 回读与引用检查通过；使用原始基线完成文档范围门禁"
+  ],
+  "invariants": [
+    "不删除、移动或修改官方研究材料、现有 APK、凭据及健康数据",
+    "不改写 Git 历史、推送远端、调整仓库可见性或创建 Release",
+    "保留任务开始前的健康同步等未提交源码修改",
+    "不擅自为用户选择正式许可证或给第三方材料重新许可"
+  ],
+  "impact": [
+    "新增审查文档与非敏感材料元数据，为后续公开集合和许可证决定提供依据",
+    "更新工程入口与问题台账，不改变业务数据、线程、生命周期、设置或安装版本",
+    "本轮自审及在线资料核对不替代逐文件来源审计、地区法律意见或远端历史核查"
+  ],
+  "rollback": "仅回退本批声明的五个文档／清单文件中的唯一修改；保留原有未提交源码、任务基线及材料，不重置工作区",
+  "review": "self_review：核对 Git 文件数、二进制哈希、APK ZIP 结构和构建脚本；引用项目与平台一手资料；没有独立评审或法律审查",
+  "required_checks": [],
+  "deferred": [
+    "自主代码及所引用上游代码的逐文件来源与权属核对尚未完成",
+    "官方闭源运行时与第三方开源组件的逐组件许可证、分发依据和组合兼容性待审计",
+    "用户尚未选择自主代码许可证，未写入正式 LICENSE 或伪称已核实的 NOTICE",
+    "远端 refs、Release、LFS、fork 等范围未全量核查，尚未决定或执行公开材料及 Git 历史处置",
+    "纯文档变更，不构建、安装、运行 APK 或操作手机"
+  ]
+}

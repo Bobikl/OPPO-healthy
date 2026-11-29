@@ -1,5 +1,11 @@
 # OPPO Healthy
 
+非官方互操作与适配项目。与 OPPO／HeyTap 无隶属关系或官方背书。
+
+本项目提供当前实现的源码、研究资料和成品 APK。自主部分采用 [非商业源码可见许可证](LICENSE.md)：禁止商业使用及企业内部业务使用；对外分发修改版时须公开完整对应源码与构建说明，私人修改不强制公开。这不是标准开源许可。
+
+当前成品仍包含从官方健康 APK 提取的 UI、账号、睡眠算法及资源，仓库也包含官方反编译研究资料，不声明为全项目 clean-room。第三方材料不由本项目重新许可，逐项来源／许可及组合分发条件仍有待核实。详见 [第三方材料](THIRD_PARTY_MATERIALS.md) 与 [分发说明](DISTRIBUTION.md)。
+
 面向已配对 OPPO 手表的独立 Android 通知转发与健康数据查看应用。当前主要围绕 **OPPO Watch X2** 和官方健康 **6.6.7** 进行适配。
 
 应用在官方健康运行时让出连接；确认官方退出后，再由独立通道接管。健康页面读取本地已有记录，并复用官方控件和图表显示。
@@ -36,7 +42,7 @@
 ## 安装与使用
 
 1. 在官方健康中完成手表配对，确认连接正常。
-2. 安装自行构建的 APK，按应用提示授予所需权限。
+2. 安装 [Releases](https://github.com/Bobikl/OPPO-healthy/releases) 中实际已提供的 APK，或安装自行构建的 APK，按应用提示授予所需权限。没有对应附件的版本表示尚未在该入口提供成品。
 3. 在设备管理中读取已有配对信息，并选择需要转发通知的应用。
 4. 在防断连设置中开启自动接管，根据需要调整自动恢复和接管提醒。
 5. 进入健康页面查看已有记录；需要时使用同步或日期选择入口。
@@ -60,7 +66,7 @@
 d8163ec849de6ee121171d1d1312b05f1500c8d4ec225c19f949042ae185aeaf
 ```
 
-在仓库根目录执行以下命令，按自己的安装位置修改路径：
+在仓库根目录准备依赖，按自己的安装位置修改路径。依赖准备脚本会使用临时目录，请在当前终端将 `TEMP`／`TMP` 指向自己的 D 盘任务目录；不要永久修改系统环境变量。
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
@@ -71,8 +77,10 @@ python '.\standalone-relay\tools\prepare_official_ui.py' `
   --apk 'D:\Inputs\health-6.6.7.apk' `
   --jadx-jar 'D:\Tools\jadx\lib\jadx-1.5.6-all.jar'
 
-python '.\standalone-relay\tests\run_tests.py'
-& '.\standalone-relay\build.ps1'
+python '.\standalone-relay\tools\prepare_official_account.py' `
+  --apk 'D:\Inputs\health-6.6.7.apk' `
+  --jadx-jar 'D:\Tools\jadx\lib\jadx-1.5.6-all.jar' `
+  --java-home $env:JAVA_HOME
 ```
 
 依赖准备脚本校验输入 APK，生成编译期接口、原始 UI 类依赖集合、资源包及 Compose 所需的服务描述文件。输出位于 `standalone-relay/official-ui/`，不需要从手机导出账号、配对凭据或健康数据库。
@@ -87,6 +95,21 @@ python '.\standalone-relay\tools\prepare_official_osa.py' `
 ```
 
 输出保存在 `standalone-relay/official-osa/`；构建时核对原始 DEX 和原生库哈希，编译签名桩不进入 APK。
+
+三组依赖准备完毕后，按 [变更与验收规则](docs/engineering/CHANGE_AND_TEST.md) 捕获修改前基线、填写本次变更记录，再运行构建：
+
+```powershell
+python -X utf8 '.\standalone-relay\tools\quality_gate.py' snapshot `
+  --out 'analysis/my-change/before.json'
+
+# 在修改前保存上述基线；按模板填写 docs/engineering/changes/my-change.json。
+# 记录须声明本次范围，并要求 self、host、home 三组检查。
+& '.\standalone-relay\build.ps1' `
+  -Baseline 'analysis/my-change/before.json' `
+  -ChangeRecord 'docs/engineering/changes/my-change.json'
+```
+
+测试还需要一份 `org.json` 实现，通过当前终端的 `JSON_JAR` 指定已有 JAR；详细要求见 [测试入口](standalone-relay/tests/README.md)。本地未按本文从干净环境重新构建，不以依赖步骤完整替代实测可复现性。
 
 构建结果为仓库根目录的 `oppo-notification-relay-v<版本>-debug.apk`。`standalone-relay/version.txt` 表示下一次构建版本；成功构建后补丁版本自动加一。
 
@@ -113,9 +136,13 @@ CHANGELOG.md          近期改动说明
 - 血氧新增测试覆盖小时边界、缺测时段、跨日过滤、日/月范围聚合、无效数据和历史空状态。
 - 原版控件的布局、触摸和系统窗口行为需要实机验证，电脑侧测试不能代替这些检查。
 - 当前健康详情页属于独立数据适配页面，并非官方应用全部业务的完整移植。
-- 暂不支持官方云端业务、家庭成员完整管理、全新配对，以及未适配的设备和健康功能。
+- 云端已适配范围和剩余问题分别见 [同步记录](standalone-relay/CLOUD_SYNC_STATUS.md) 与 [问题台账](docs/engineering/audits/FINDINGS.md)，不代表官方全部云端业务均已实现。家庭成员完整管理、全新配对及其他未适配能力仍不支持。
 - 体重、血糖以查看已有记录为主；未提供手动录入和第三方 CGM 绑定流程。当前显示单位为公斤、mmol/L。
 - 部分历史数据按年份载入；跨年查询需切换到相应年份。源数据缺失时不会补造测量结果。
 - 自动恢复受系统限制影响，强制停止、后台限制或权限被收回后可能需要用户重新打开应用。
 
 仓库提供源码、测试和依赖生成说明。官方应用的静态拆解代码、DEX 和已提取资源单独放在 [official-app](official-app/README.md)。个人配对信息、健康记录、运行日志、截图、签名密钥及完整应用安装包不纳入 Git 提交。
+
+## 许可与材料来源
+
+自主部分的使用、修改和分发条件见 [LICENSE.md](LICENSE.md)。官方提取材料和第三方开源组件的来源与适用边界见 [THIRD_PARTY_MATERIALS.md](THIRD_PARTY_MATERIALS.md)。成品发布、源码对应关系和后续逐步替换路线见 [DISTRIBUTION.md](DISTRIBUTION.md)。完整分发当前实现不等于已获得全部第三方材料的分发许可。
