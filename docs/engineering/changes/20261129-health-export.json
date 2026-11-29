@@ -1,0 +1,47 @@
+{
+  "id": "20261129-health-export",
+  "goal": "推进数据完整性与恢复审查，在高级设置导出官方本机全部健康数据库及校验清单",
+  "kind": "runtime",
+  "risk": "high",
+  "scope": [
+    ".gitignore", "README.md", "standalone-relay/app/src/main/AndroidManifest.xml",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/SettingsActivity.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/OfficialHistoryStore.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthExportActivity.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/OfficialHealthExport.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthExportSnapshot.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthExportFiles.java",
+    "standalone-relay/tests/test_health_export.py", "standalone-relay/tests/run_tests.py",
+    "standalone-relay/tests/README.md", "docs/engineering/README.md",
+    "docs/engineering/decisions/0008-official-health-export.md",
+    "docs/engineering/audits/09-data-integrity-recovery.md",
+    "docs/engineering/audits/FINDINGS.md", "docs/engineering/changes/20261129-health-export.json"
+  ],
+  "domains": ["D02", "D05", "D07"],
+  "acceptance": [
+    "高级设置入口使用系统目录选择器，新建独立目录，导出官方当前手机已有的主库和备份库",
+    "复用只读一致性快照，不改官方库、不更新本应用导入指针，不补拉云或手表历史",
+    "清除已识别登录与蓝牙凭据字段，保留健康字段、表结构、记录数及账号设备归属；清除副本中的旧凭据残留",
+    "导出前和文件夹内保留明文健康数据隐私提醒；清单包含范围、时间、表计数、文件大小及 SHA-256",
+    "导出文件回读校验后才写完成清单；取消、权限撤销、写入／校验失败不得报告成功",
+    "任务不持有 Activity，页面重建可观察；进程中断可识别并重试，私有暂存可清理；只回滚本任务新建文件",
+    "成功和失败场景通过主机／隔离 SQL 验证及完整质量门禁；真机和真实官方快照验证按实际执行记录"
+  ],
+  "invariants": [
+    "第六项的 HRV、腕温确认、既有云冲突和完整恢复未验收项继续保留，不整体销项",
+    "不导出官方应用整个私有目录、账号偏好文件或本应用配对凭据",
+    "不修改数据写入权、原始健康值、同步开关或历史导入的账号隔离规则",
+    "保留任务开始前未完成的健康同步代码；不混入公开提交或候选构建"
+  ],
+  "impact": [
+    "UI 只负责确认、选择目录和观察任务；快照、凭据清理和文件发布各有独立所有者",
+    "Root 读取在后台，SAF 仅使用用户授予目录权限；导出取消不影响蓝牙、录音或其他应用",
+    "导出是独立快照，既有个人历史导入仅复用暂存目录创建方法；无数据库版本升级",
+    "进程终止不自动续写旧目录，保留中断提示；本轮不新增从外部文件恢复或删除官方数据功能"
+  ],
+  "decisions": ["用户确认：官方应用在本机已保存的全部健康数据，SQLite 数据库和校验清单，不添加 JSON 表导出"],
+  "rollback": "回退本轮入口、导出类及声明；用户已导出的文件由用户保管，不自动删除；原官方库及历史档案不变",
+  "review": "self_review；共用消费者为历史导入和导出，按决策 0008 核对；无独立评审者",
+  "required_checks": ["self", "host", "home"],
+  "deferred": ["尚未授权本轮手机安装及真实健康数据导出；未执行的真机验证单列", "完整外部备份恢复及第六项其他缺口另批推进"]
+}

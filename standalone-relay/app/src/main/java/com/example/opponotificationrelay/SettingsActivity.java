@@ -116,6 +116,7 @@ public final class SettingsActivity extends OfficialUiActivity {
             try{OfficialHistoryStore.setAllowed(this,checked);importAll.setEnabled(checked);}catch(Exception e){button.setChecked(OfficialHistoryStore.allowed(this));}
         });
         importAll.setOnClickListener(v->HistoryImportUi.show(this,()->state.setText(OfficialHistoryStore.status(this))));box.addView(importAll,wrap());box.addView(state,wrap());root.addView(box,wrap());
+        Button export=new Button(this);export.setText("导出官方全部健康数据到文件夹");export.setOnClickListener(v->startActivity(new Intent(this,HealthExportActivity.class)));box.addView(export,wrap());
         if(HistoryImportUi.running())uiHandler.post(()->HistoryImportUi.show(this,()->state.setText(OfficialHistoryStore.status(this))));
     }
     private void buildListener(LinearLayout root) {

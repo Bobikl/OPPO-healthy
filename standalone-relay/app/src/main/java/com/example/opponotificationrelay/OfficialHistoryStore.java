@@ -40,6 +40,11 @@ final class OfficialHistoryStore {
         }
     }
     interface Progress {void update(int percent,String message);}
+    static File createStage(Context c)throws Exception {
+        requireAllowed(c);File directory=root(c);if(!directory.exists()&&!directory.mkdirs())throw new IOException("HISTORY_DIRECTORY");
+        if(directory.getUsableSpace()<400L*1024*1024)throw new IOException("HISTORY_SPACE");
+        File stage=new File(directory,"stage-"+UUID.randomUUID());if(!stage.mkdir())throw new IOException("HISTORY_DIRECTORY");return stage;
+    }
     static void remove(File f)throws Exception {if(f==null||!f.exists())return;if(Files.isSymbolicLink(f.toPath()))throw new IOException("HISTORY_LINK");if(f.isDirectory()){File[] files=f.listFiles();if(files==null)throw new IOException("HISTORY_LIST");for(File child:files)remove(child);}if(!f.delete())throw new IOException("HISTORY_CLEANUP");}
     static String q(String s){return "\""+s.replace("\"","\"\"")+"\"";}
     static long scalar(SQLiteDatabase db,String sql){try(Cursor c=db.rawQuery(sql,null)){if(!c.moveToFirst())return 0;return c.getLong(0);}}
@@ -92,8 +97,7 @@ final class OfficialHistoryStore {
         }return latest==null?"暂无带日期的记录":latest.toString();
     }
     static String importAll(Context c,Progress progress)throws Exception {
-        requireAllowed(c);long accountEpoch=HealthAccountStore.generation();File root=root(c);if(!root.exists()&&!root.mkdirs())throw new IOException("HISTORY_DIRECTORY");
-        if(root.getUsableSpace()<400L*1024*1024)throw new IOException("HISTORY_SPACE");File stage=new File(root,"stage-"+UUID.randomUUID());if(!stage.mkdir())throw new IOException("HISTORY_DIRECTORY");boolean published=false;
+        requireAllowed(c);long accountEpoch=HealthAccountStore.generation();File stage=createStage(c);boolean published=false;
         try{
             progress.update(5,"正在读取官方主库和备份库，包含所有历史表…");
             new OfficialSettingsClient(c).exportHistory(stage);
