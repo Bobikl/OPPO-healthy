@@ -7,11 +7,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "app/src/main/java/com/example/opponotificationrelay"
 BUILD = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tests/build/defensive"
-JAVA = Path(os.environ.get("JAVA_HOME", r"C:\Program Files (x86)\jdk-17.0.6+10")) / "bin"
-SDK = Path(os.environ.get("ANDROID_HOME", r"D:\Android\Sdk")) / "platforms/android-35/android.jar"
-JSON = Path(os.environ.get("JSON_JAR", r"D:\Android\AndroidStudio\plugins\grazie\lib\org.json-json.jar"))
-if not JSON.is_file():
-    raise SystemExit("Set JSON_JAR to an installed org.json implementation for isolated tests.")
+sys.path.insert(0, str(ROOT / "tools"))
+from build_environment import java_bin, android_jar, json_jar
+JAVA, SDK, JSON = java_bin(), android_jar(), json_jar()
 BUILD.mkdir(parents=True, exist_ok=True)
 stubs = {
     "android/content/SharedPreferences.java": r'''package android.content;

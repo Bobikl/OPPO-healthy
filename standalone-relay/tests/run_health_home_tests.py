@@ -6,8 +6,9 @@ ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/"app/src/main/java/com/example/opponotificationrelay"
 BUILD=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/"tests/build/health-home"
 BUILD.mkdir(parents=True,exist_ok=True)
-JAVA=Path(os.environ.get("JAVA_HOME",r"C:\Program Files (x86)\jdk-17.0.6+10"))/"bin"
-SDK=Path(os.environ.get("ANDROID_HOME",r"D:\Android\Sdk"))/"platforms/android-35/android.jar"
+sys.path.insert(0,str(ROOT/"tools"))
+from build_environment import java_bin,android_jar
+JAVA,SDK=java_bin(),android_jar()
 manager=(SOURCE/"HealthDataManager.java").read_text(encoding="utf-8")
 projection=re.search(r'getInt\("detail_projection",0\)!=(\d+)',manager).group(1)
 stubs={

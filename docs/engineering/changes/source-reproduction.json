@@ -1,0 +1,15 @@
+{
+  "id": "source-reproduction",
+  "goal": "在没有源码改动的干净 Git checkout 中复现已提供源码的完整构建；不作为开发变更验收",
+  "kind": "tooling",
+  "risk": "low",
+  "scope": ["standalone-relay/version.txt"],
+  "domains": ["D00", "D07"],
+  "acceptance": ["源码无未提交修改，完整 self／host／home 均通过", "正式构建入口成功，签名验证通过并记录产物哈希"],
+  "invariants": ["不跳过测试或改写开发基线", "不操作手机、云、远端或用户数据", "构建只使用明确准备的本地依赖"],
+  "impact": ["生成本机调试签名、APK 和构建清单，成功后版本号按既有规则递增", "依赖生成物不进入源码提交；不改变业务实现"],
+  "rollback": "保留 APK 及签名，源码版本号可在核对后恢复；仅清理本次拥有的临时构建目录",
+  "review": "source_reproduction：复现路径校验源码干净，构建门禁与真实功能验收分开",
+  "required_checks": ["self", "host", "home"],
+  "deferred": ["不代表真机安装或业务功能验收", "与维护者签名不同的本机调试 APK 不能直接覆盖其安装版"]
+}

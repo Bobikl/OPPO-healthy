@@ -15,9 +15,11 @@ $workTempRoot = ([IO.Path]::GetFullPath($TemporaryRoot)).TrimEnd([char[]]@('\', 
 New-Item -ItemType Directory -Force -Path $workTempRoot | Out-Null
 if ((Get-Item -LiteralPath $workTempRoot).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'TemporaryRoot must not be a reparse point' }
 $work = Join-Path $workTempRoot ('oppo-notification-relay-' + [Guid]::NewGuid().ToString('N'))
+$previousTemp, $previousTmp = $env:TEMP, $env:TMP
 try {
 $workApp = Join-Path $work 'app'
 New-Item -ItemType Directory -Force -Path $work | Out-Null
+$env:TEMP = $env:TMP = $work
 $repository = Split-Path -Parent $root
 $preflightReport = 'analysis/build-preflight/' + [Guid]::NewGuid().ToString('N') + '/gate.json'
 Push-Location $repository
@@ -39,14 +41,14 @@ $vParts = $versionName.Split('.')
 $versionCode = [int]$vParts[0] * 10000 + [int]$vParts[1] * 100 + [int]$vParts[2]
 Write-Output "当前版本: $versionName (versionCode=$versionCode)"
 
-$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { 'D:\Android\Sdk' }
+$sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { throw 'Set ANDROID_HOME to the Android SDK directory' }
 $platform = Join-Path $sdk 'platforms\android-35\android.jar'
 $buildTools = Join-Path $sdk 'build-tools\36.0.0'
 $aapt2 = Join-Path $buildTools 'aapt2.exe'
 $d8 = Join-Path $buildTools 'd8.bat'
 $zipalign = Join-Path $buildTools 'zipalign.exe'
 $apksigner = Join-Path $buildTools 'apksigner.bat'
-$javaHome = if ($env:JAVA_HOME) { $env:JAVA_HOME } elseif (Test-Path -LiteralPath 'C:\Program Files (x86)\jdk-17.0.6+10') { 'C:\Program Files (x86)\jdk-17.0.6+10' } else { Split-Path -Parent (Split-Path -Parent (Get-Command java.exe -ErrorAction Stop).Source) }
+$javaHome = if ($env:JAVA_HOME) { $env:JAVA_HOME } else { Split-Path -Parent (Split-Path -Parent (Get-Command javac.exe -ErrorAction Stop).Source) }
 $java = Join-Path $javaHome 'bin\java.exe'
 $javac = Join-Path $javaHome 'bin\javac.exe'
 $jar = Join-Path $javaHome 'bin\jar.exe'
@@ -173,7 +175,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Settings reader APK packaging failed' }
 & $zipalign -f -p 4 $unsigned $aligned
 if ($LASTEXITCODE -ne 0) { throw "zipalign 失败: $LASTEXITCODE" }
 if (-not (Test-Path -LiteralPath $keystore)) {
-    & $keytool -genkeypair -keystore $keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US' | Out-Null
+    & $keytool -J-Dfile.encoding=UTF-8 -genkeypair -keystore $keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug,O=Android,C=US' | Out-Null
 }
 & $apksigner sign --ks $keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out $output $aligned
 if ($LASTEXITCODE -ne 0) { throw "apksigner sign 失败: $LASTEXITCODE" }
@@ -199,6 +201,7 @@ Write-Output "已生成: $output"
 Write-Output "版本: $versionName (versionCode=$versionCode)"
 Write-Output "下次构建版本将自动递增为: $newVersion"
 } finally {
+    $env:TEMP, $env:TMP = $previousTemp, $previousTmp
     try {
         if (Test-Path -LiteralPath $work) {
             $cleanupDirectory = Get-Item -LiteralPath $work -Force -ErrorAction Stop

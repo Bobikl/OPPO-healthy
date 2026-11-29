@@ -24,7 +24,7 @@ def main():
   closure=set((w/"closure/classes.txt").read_text(encoding="utf-8").splitlines())
   shared=set((HERE/"runtime-classes.txt").read_text(encoding="utf-8").splitlines())
   selected=sorted(closure-shared)
-  if selected!=(HERE/"account-classes.txt").read_text(encoding="utf-8").splitlines():raise SystemExit("Account dependency selection changed")
+  if selected!=sorted((HERE/"account-classes.txt").read_text(encoding="utf-8").splitlines()):raise SystemExit("Account dependency selection changed")
   run(java/"java.exe","-Xmx3g","-cp",cp,"RuntimeSubset",a.apk,HERE/"account-classes.txt",a.out/"classes.dex")
   run(java/"java.exe","-Xmx3g","-cp",cp,"ApiJar",a.apk,HERE/"account-classes.txt",a.out/"compile-only-api.jar",w/"unused.jar")
  libraries={}

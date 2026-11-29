@@ -1,0 +1,41 @@
+{
+  "id": "20261129-clean-build",
+  "goal": "使无本项目生成缓存的 Windows 环境能够依文档准备固定依赖、运行测试并生成可安装 APK",
+  "kind": "tooling",
+  "risk": "medium",
+  "scope": [
+    ".gitignore", "README.md", "THIRD_PARTY_MATERIALS.md",
+    "standalone-relay/build.ps1", "standalone-relay/tests/run_tests.py",
+    "standalone-relay/tests/run_defensive_tests.py", "standalone-relay/tests/run_health_home_tests.py",
+    "standalone-relay/tests/test_build_environment.py", "standalone-relay/tests/README.md",
+    "standalone-relay/tools/build_environment.py", "standalone-relay/tools/build-dependencies.json",
+    "standalone-relay/tools/prepare_build.py", "standalone-relay/tools/reproduce_build.py",
+    "standalone-relay/tools/prepare_official_account.py",
+    "docs/engineering/changes/source-reproduction.json",
+    "docs/engineering/CHANGE_AND_TEST.md", "docs/engineering/CLEAN_BUILD.md", "docs/engineering/audits/FINDINGS.md",
+    "docs/engineering/audits/CLEAN-BUILD-20261129.md",
+    "docs/engineering/changes/20261129-clean-build.json"
+  ],
+  "domains": ["D00", "D07"],
+  "acceptance": [
+    "公共测试入口不再默认依赖维护者电脑的 JDK／SDK／Android Studio JSON 缓存路径",
+    "固定 JSON 与 JADX 版本和 SHA-256，统一准备 UI／OSA／账号依赖；缺失工具、错误输入及校验失败返回非零",
+    "隔离的已公开源码加本次工具修改从空生成目录准备依赖，通过 self／host／home 和正式构建入口",
+    "APK 签名及包结构校验通过，保留产物哈希及源码对应证据；实体另一台电脑和真机安装分别标明是否执行"
+  ],
+  "invariants": [
+    "不混入本地未完成的健康同步运行时功能，不修改设备、云数据或原有签名密钥",
+    "当前开发门禁始终使用 analysis/clean-build-20261129/before.json，不重建基线绕过失败",
+    "保留任务开始前已有未提交修改；隔离构建只复用通用 JDK／SDK／NDK／JADX 和明确提供的源 APK",
+    "不把同机隔离构建写成已在另一台实体电脑验证"
+  ],
+  "impact": [
+    "测试工具和构建脚本共享明确的工具输入；JSON 只用于主机测试，不打包进 APK",
+    "无业务数据、线程或生命周期变更；构建临时环境仅作用于当前进程／子进程并恢复",
+    "隔离源码副本用于本次明确要求的干净构建验收；不复制旧 generated、build、依赖提取目录或私有数据"
+  ],
+  "rollback": "只回退本次工具／文档差异；保留既有健康同步改动、原始基线、通用工具缓存和用户 APK／签名",
+  "review": "self_review：成功／失败反例及干净目录验收；无独立评审者",
+  "required_checks": ["self", "host", "home"],
+  "deferred": ["另一台实体 Windows 电脑尚未执行，隔离验收不替代实体机器差异", "不安装或操作手机，不据构建成功宣称业务功能重新验收"]
+}

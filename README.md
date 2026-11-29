@@ -74,6 +74,8 @@
 
 ## 从源码构建
 
+新电脑优先按 [完整构建步骤](docs/engineering/CLEAN_BUILD.md) 操作：配置 JDK／SDK，运行 `prepare_build.py` 一次准备全部依赖，再由 `reproduce_build.py` 对干净源码运行完整测试与正式构建。无需 Android Studio，也无需手机或账号数据。以下是底层依赖脚本及开发变更入口说明；首次复现不需要手写变更记录。
+
 目前使用 Windows PowerShell 构建脚本，尚未提供 Gradle 工程。所需工具：
 
 - JDK 17。
@@ -132,7 +134,7 @@ python -X utf8 '.\standalone-relay\tools\quality_gate.py' snapshot `
   -ChangeRecord 'docs/engineering/changes/my-change.json'
 ```
 
-测试还需要一份 `org.json` 实现，通过当前终端的 `JSON_JAR` 指定已有 JAR；详细要求见 [测试入口](standalone-relay/tests/README.md)。本地未按本文从干净环境重新构建，不以依赖步骤完整替代实测可复现性。
+`prepare_build.py` 会下载并校验固定的测试用 `org.json`，无需借用 Android Studio 缓存；测试入口默认读取仓库内生成的 `build-deps/json-20240303.jar`，也支持显式 `JSON_JAR`。详细要求见 [测试入口](standalone-relay/tests/README.md)，实际干净构建验收与另一台实体电脑的结果分开记录。
 
 构建结果为仓库根目录的 `oppo-notification-relay-v<版本>-debug.apk`。`standalone-relay/version.txt` 表示下一次构建版本；成功构建后补丁版本自动加一。
 

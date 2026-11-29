@@ -1,0 +1,16 @@
+{
+  "json": {
+    "version": "20240303",
+    "url": "https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar",
+    "sha256": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed",
+    "license": "Public Domain, as declared in the upstream Maven POM",
+    "usage": "host tests only; not packaged in the APK"
+  },
+  "jadx": {
+    "version": "1.5.6",
+    "release": "https://github.com/skylot/jadx/releases/tag/v1.5.6",
+    "zipSha256": "545ea2be9c242511bc145755cf4bda2485ade42966e096f8b4d3da2a230e8974",
+    "jarSha256": "fe3e12c45acf75f92369685fd02d1d7a7323385dc725680a9b98a0dac0ea554b",
+    "jarPathInRelease": "lib/jadx-1.5.6-all.jar"
+  }
+}

@@ -38,3 +38,7 @@ d8163ec849de6ee121171d1d1312b05f1500c8d4ec225c19f949042ae185aeaf
 原始官方完整安装包、本地签名密钥、真实配对凭据、账号令牌、健康数据库、通知正文、用户录音、运行日志和截图不属于应随源码归档或 Release 附件分发的材料。依赖生成过程不要求开发者公开这些个人数据。
 
 后续按组件核实来源、许可文本及实际改动，再补充精确的第三方署名文件。本文不以未知版本猜写许可证，也不将尚未核实的内容标记为“已合规”。
+
+## 新电脑构建的测试依赖
+
+`org.json:json:20240303` 从 Maven Central 取得，原始 POM 声明为 Public Domain；版本、URL 和 SHA-256 记录在 [构建依赖清单](standalone-relay/tools/build-dependencies.json)。准备工具下载并校验该 JAR，仅供电脑侧测试，不加入最终 APK。它与从官方 APK 提取的 Android 运行时组件分开处理。[原始 POM](https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.pom)

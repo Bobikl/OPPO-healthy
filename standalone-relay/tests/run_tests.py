@@ -2,20 +2,16 @@
 import pathlib
 import subprocess
 import os
-import shutil
 import sys
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-if os.environ.get("JAVA_HOME"):
-    JAVA = pathlib.Path(os.environ["JAVA_HOME"]) / "bin"
-else:
-    JAVA = pathlib.Path(r"C:\Program Files (x86)\jdk-17.0.6+10\bin")
-    if not JAVA.is_dir():
-        executable = shutil.which("javac")
-        if not executable:
-            raise SystemExit("Set JAVA_HOME to JDK 17, or put javac/java on PATH.")
-        JAVA = pathlib.Path(executable).resolve().parent
+sys.path.insert(0, str(ROOT / "tools"))
+from build_environment import java_bin, json_jar
+JAVA = java_bin()
+os.environ.setdefault("JSON_JAR", str(json_jar()))
+subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", str(ROOT / "tests"),
+                "-p", "test_build_environment.py"], check=True, timeout=30)
 SOURCE = ROOT / "app/src/main/java/com/example/opponotificationrelay"
 BUILD = ROOT / "tests/build"
 BUILD.mkdir(exist_ok=True)
