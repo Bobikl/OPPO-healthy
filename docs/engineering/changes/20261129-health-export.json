@@ -4,7 +4,7 @@
   "kind": "runtime",
   "risk": "high",
   "scope": [
-    ".gitignore", "README.md", "standalone-relay/app/src/main/AndroidManifest.xml",
+    ".gitignore", "README.md", "standalone-relay/version.txt", "standalone-relay/app/src/main/AndroidManifest.xml",
     "standalone-relay/app/src/main/java/com/example/opponotificationrelay/SettingsActivity.java",
     "standalone-relay/app/src/main/java/com/example/opponotificationrelay/OfficialHistoryStore.java",
     "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthExportActivity.java",
@@ -39,7 +39,7 @@
     "导出是独立快照，既有个人历史导入仅复用暂存目录创建方法；无数据库版本升级",
     "进程终止不自动续写旧目录，保留中断提示；本轮不新增从外部文件恢复或删除官方数据功能"
   ],
-  "decisions": ["用户确认：官方应用在本机已保存的全部健康数据，SQLite 数据库和校验清单，不添加 JSON 表导出"],
+  "decisions": ["用户确认：官方应用在本机已保存的全部健康数据，SQLite 数据库和校验清单，不添加 JSON 表导出", "已成功构建并交付本地 1.0.130 候选包，原项目下一构建号保留为 1.0.131，避免复用候选版本"],
   "rollback": "回退本轮入口、导出类及声明；用户已导出的文件由用户保管，不自动删除；原官方库及历史档案不变",
   "review": "self_review；共用消费者为历史导入和导出，按决策 0008 核对；无独立评审者",
   "required_checks": ["self", "host", "home"],
