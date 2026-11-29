@@ -21,6 +21,11 @@ $workApp = Join-Path $work 'app'
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 $env:TEMP = $env:TMP = $work
 $repository = Split-Path -Parent $root
+$sourceCommit = (& git -c "safe.directory=$repository" -C $repository rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Cannot record source commit' }
+$sourceStatus = @(& git -c "safe.directory=$repository" -C $repository status --porcelain --untracked-files=normal)
+if ($LASTEXITCODE -ne 0) { throw 'Cannot record source worktree state' }
+$sourceDirty = $sourceStatus.Count -gt 0
 $preflightReport = 'analysis/build-preflight/' + [Guid]::NewGuid().ToString('N') + '/gate.json'
 Push-Location $repository
 try {
@@ -179,10 +184,16 @@ if (-not (Test-Path -LiteralPath $keystore)) {
 }
 & $apksigner sign --ks $keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out $output $aligned
 if ($LASTEXITCODE -ne 0) { throw "apksigner sign 失败: $LASTEXITCODE" }
-& $apksigner verify --verbose $output
+$signatureOutput = @(& $apksigner verify --verbose --print-certs $output)
 if ($LASTEXITCODE -ne 0) { throw "apksigner verify 失败: $LASTEXITCODE" }
+$signatureOutput | Write-Output
+$signerMatch = [regex]::Match(($signatureOutput -join "`n"), 'Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]{64})')
+if (-not $signerMatch.Success) { throw 'Cannot record APK signer certificate' }
+$signerSha256 = $signerMatch.Groups[1].Value.ToLowerInvariant()
 
-$buildManifest = [ordered]@{ version=$versionName; apk=$output; sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash; preflight=$preflightReport }
+$buildManifest = [ordered]@{ version=$versionName; apk=$output; sha256=(Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash; preflight=$preflightReport;
+    versionCode=$versionCode; sourceCommit=$sourceCommit; sourceDirty=$sourceDirty; signerSha256=$signerSha256;
+    preflightSha256=(Get-FileHash -LiteralPath (Join-Path $repository $preflightReport) -Algorithm SHA256).Hash.ToLowerInvariant() }
 $manifestText = $buildManifest | ConvertTo-Json
 $manifestPath = $output + '.build.json'
 [IO.File]::WriteAllText($manifestPath, $manifestText, [Text.UTF8Encoding]::new($false))

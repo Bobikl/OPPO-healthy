@@ -1,0 +1,44 @@
+{
+  "id": "20261129-release-onboarding",
+  "goal": "规范既有签名的连续升级、版本交付及简短首次使用说明",
+  "kind": "tooling",
+  "risk": "medium",
+  "scope": [
+    ".gitignore", "README.md", "standalone-relay/build.ps1",
+    "standalone-relay/tests/run_tests.py", "standalone-relay/tests/test_release_check.py",
+    "standalone-relay/tests/README.md", "standalone-relay/tools/release_check.py",
+    "standalone-relay/tools/release-policy.json", "docs/engineering/RELEASE.md",
+    "docs/engineering/README.md", "docs/engineering/CHANGE_AND_TEST.md",
+    "docs/engineering/audits/FINDINGS.md", "docs/engineering/changes/20261129-release-onboarding.json"
+  ],
+  "domains": ["D00", "D07"],
+  "acceptance": [
+    "发布沿用与现有 1.0.129 一致的签名，不生成或切换维护者签名",
+    "构建清单新增真实提交、工作区状态、版本代码、证书指纹及门禁哈希，保留旧字段",
+    "发布校验拒绝脏源码、旧式缺项清单、错误签名／包名／版本及失败门禁，并输出实际产物核对结果",
+    "明确稳定版／预发布、源码和产物对应、升级数据保留验收、回退限制及签名保管",
+    "首次使用仅补充简短文档，复用现有界面，不新增应用内引导"
+  ],
+  "invariants": [
+    "保留本轮之前的健康同步未完成修改，不混入本次提交",
+    "不改包名、签名密钥、运行时数据结构或应用界面",
+    "工具的升级兼容检查只证明包身份和版本关系，不冒称数据迁移真机验收",
+    "本轮不发布新 APK、不操作手机或真实数据"
+  ],
+  "impact": [
+    "构建清单增加字段；原版消费者仍可读取 version、apk、sha256、preflight",
+    "正式发布校验读取 APK、公有证书、源码状态和本地门禁，不联网、不上传、不读取私有健康数据",
+    "无运行时线程、生命周期、账号隔离或数据库迁移变更"
+  ],
+  "decisions": [
+    "用户确认第五项只做简短文档，沿用现有界面",
+    "现有维护者密钥与 1.0.129 APK 公有证书一致，保留它以延续覆盖升级"
+  ],
+  "rollback": "只回退本轮工具和文档差异；新增清单字段可忽略，既有密钥、APK 和未完成代码保持原样",
+  "review": "self_review；无独立评审者，成功及拒绝路径单独验证",
+  "required_checks": ["self", "host", "home"],
+  "deferred": [
+    "本轮不执行真机旧版覆盖升级；配置、健康记录、账号归属及配对保留必须在实际发布前验收",
+    "不因本轮建立流程便将历史 APK 标记为稳定版或补造缺失的源码提交对应关系"
+  ]
+}
