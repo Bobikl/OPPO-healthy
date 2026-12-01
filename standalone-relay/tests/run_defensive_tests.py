@@ -46,6 +46,7 @@ public class SQLiteDatabase implements AutoCloseable {public static final int CO
     "com/example/opponotificationrelay/DefensiveFixtures.java": r'''package com.example.opponotificationrelay;
 import android.content.*;import android.database.sqlite.SQLiteDatabase;import java.io.*;import java.util.*;import org.json.*;
 final class HealthAccountStore {static Exception failure;static JSONObject session;static boolean current=true;static long generation(){return 1;}static JSONObject load(Context c)throws Exception{if(failure!=null)throw failure;return session;}static boolean valid(long g){return current&&g==1;}static boolean exists(Context c){return session!=null;}static JSONObject validate(JSONObject s){return s;}}
+final class HealthLocalData {static void requireSync(Context c)throws IOException{}}
 final class RelayConfig {static JSONObject credentials(Context c)throws Exception{return new JSONObject().put("mac","AA:BB:CC:DD:EE:01");}static SharedPreferences getPrefs(Context c){return c.getSharedPreferences("relay",0);}static String getTargetMac(Context c){return "AA:BB:CC:DD:EE:01";}}
 final class DeviceIdentityStore {static DeviceIdentity read(Context c){return null;}}
 final class CloudSyncEngine {static String accountKey(String s){return "scope";}}

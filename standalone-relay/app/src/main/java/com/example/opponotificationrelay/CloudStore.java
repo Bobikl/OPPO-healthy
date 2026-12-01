@@ -14,10 +14,10 @@ final class CloudStore implements AutoCloseable {
     private final Context context;final String account,scope;private final BooleanSupplier allowed;private final long deadline;
     CloudStore(Context c,String account,BooleanSupplier allowed){this(c,account,allowed,Long.MAX_VALUE);}
     CloudStore(Context c,String account,BooleanSupplier allowed,long deadline){this.deadline=deadline;context=c.getApplicationContext();this.account=account;this.scope=CloudSyncEngine.accountKey(account);this.allowed=allowed;}
-    void check()throws IOException {if(!allowed.getAsBoolean()||Thread.currentThread().isInterrupted())throw new IOException("CLOUD_CANCELLED");if(android.os.SystemClock.elapsedRealtime()>=deadline)throw new IOException("CLOUD_BUDGET_YIELD");}
+    void check()throws IOException {HealthLocalData.requireSync(context);if(!allowed.getAsBoolean()||Thread.currentThread().isInterrupted())throw new IOException("CLOUD_CANCELLED");if(android.os.SystemClock.elapsedRealtime()>=deadline)throw new IOException("CLOUD_BUDGET_YIELD");}
     private File prepare()throws Exception {
         check();File folder=OfficialHistoryStore.current(context);
-        if(folder!=null){if(!account.equals(OfficialHistoryStore.json(new File(folder,"manifest.json")).getString("account")))throw new IOException("CLOUD_ACCOUNT_MISMATCH");return folder;}
+        if(folder!=null){JSONObject meta=OfficialHistoryStore.json(new File(folder,"manifest.json"));if(meta.optBoolean("localRestore"))throw new IOException("HEALTH_LOCAL_RESTORE_ONLY");if(!account.equals(meta.getString("account")))throw new IOException("CLOUD_ACCOUNT_MISMATCH");return folder;}
         File root=OfficialHistoryStore.root(context);if(!root.exists()&&!root.mkdirs())throw new IOException("CLOUD_STORAGE");
         File stage=new File(root,"stage-"+UUID.randomUUID()),databases=new File(stage,"databases");
         if(!databases.mkdirs())throw new IOException("CLOUD_STORAGE");boolean published=false;

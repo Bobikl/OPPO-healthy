@@ -1,5 +1,7 @@
 # 测试入口与适用范围
 
+- `test_health_recovery.py`：实际本地恢复和维护所有者、真实 SQLite，覆盖备份核对失败、身份不符、应用前损坏、删除重试、忙碌拒绝及配对／外部文件保留；Android 启动与目录提供者使用平台桩，真机恢复／删除另验。
+
 - `run_tests.py`：当前实际纯 Java 协议、策略、状态与文件检查。不能代替 Android 服务、数据库或真实设备验收。
 - `run_health_home_tests.py`：实际管理器加隔离 Android/存储边界与 SQLite 查询检查；不读取真实健康数据库。
 - `run_defensive_tests.py`：由 `run_tests.py` 调用，直接执行资源 API 分支、归属失败后的原包保留、云重试、服务回执、Cookie 清理和 OSA 读取的生产方法；平台边界使用隔离桩，不代表真机验收。JSON 默认使用 `tools/prepare_build.py` 下载校验的 `build-deps/json-20240303.jar`，也可显式指定 `JSON_JAR`；无需 Android Studio，不打包进应用。

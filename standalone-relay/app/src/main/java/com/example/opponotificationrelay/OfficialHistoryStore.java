@@ -97,6 +97,7 @@ final class OfficialHistoryStore {
         }return latest==null?"暂无带日期的记录":latest.toString();
     }
     static String importAll(Context c,Progress progress)throws Exception {
+        HealthLocalData.requireReady(c);
         requireAllowed(c);long accountEpoch=HealthAccountStore.generation();File stage=createStage(c);boolean published=false;
         try{
             progress.update(5,"正在读取官方主库和备份库，包含所有历史表…");
@@ -105,7 +106,8 @@ final class OfficialHistoryStore {
             try(SQLiteDatabase db=open(imported)){integrity(db);JSONObject counts=meta.getJSONObject("tables");for(String table:tables(db))if(scalar(db,"SELECT count(*) FROM "+q(table))!=counts.getLong(table))throw new IOException("HISTORY_COUNT_MISMATCH");}
             long added=0,updated=0;String latest;int count;List<String> preserved=new ArrayList<>();
             synchronized(LOCK){requireAllowed(c);HealthAccountStore.requireAccount(c,meta.getString("account"));File old=current(c);
-                if(old!=null){JSONObject previous=json(new File(old,"manifest.json"));if(!meta.getString("account").equals(previous.getString("account")))throw new IOException("HISTORY_ACCOUNT_CHANGED");
+                if(old!=null&&!meta.getString("account").equals(json(new File(old,"manifest.json")).getString("account")))throw new IOException("HISTORY_ACCOUNT_CHANGED");
+                if(old!=null&&!json(new File(old,"manifest.json")).optBoolean("localRestore")){JSONObject previous=json(new File(old,"manifest.json"));if(!meta.getString("account").equals(previous.getString("account")))throw new IOException("HISTORY_ACCOUNT_CHANGED");
                     File incoming=new File(stage,"databases/incoming.db");if(!imported.renameTo(incoming))throw new IOException("HISTORY_RENAME");Files.copy(new File(old,"databases/database.db").toPath(),imported.toPath());
                     try(SQLiteDatabase db=SQLiteDatabase.openDatabase(imported.getPath(),null,SQLiteDatabase.OPEN_READWRITE|SQLiteDatabase.NO_LOCALIZED_COLLATORS)){long[] changes=merge(db,incoming,progress,preserved);added=changes[0];updated=changes[1];integrity(db);}
                     if(preserved.isEmpty())remove(incoming);else if(!incoming.renameTo(new File(stage,"databases/source-"+UUID.randomUUID()+".db")))throw new IOException("HISTORY_RENAME");
@@ -119,6 +121,7 @@ final class OfficialHistoryStore {
                 synchronized(SyncCommit.LOCK){
                     requireAllowed(c);if(HealthAccountStore.generation()!=accountEpoch)throw new IOException("HISTORY_ACCOUNT_CHANGED");HealthAccountStore.requireAccount(c,meta.getString("account"));
                     if(!prefs(c).edit().putString("current",stage.getName()).putString("last_result",result).commit())throw new IOException("HISTORY_SAVE");published=true;
+                    if(!HealthLocalData.officialImported(c))result+="\n历史已导入，同步保护尚未解除，请重新导入后再开启同步。";
                 }
                 // The pointer is committed only after all checks; previous data remains intact on failure.
                 if(old!=null)try{remove(old);}catch(Exception ignored){}

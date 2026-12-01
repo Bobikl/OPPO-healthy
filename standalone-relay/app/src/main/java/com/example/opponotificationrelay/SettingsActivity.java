@@ -117,6 +117,7 @@ public final class SettingsActivity extends OfficialUiActivity {
         });
         importAll.setOnClickListener(v->HistoryImportUi.show(this,()->state.setText(OfficialHistoryStore.status(this))));box.addView(importAll,wrap());box.addView(state,wrap());root.addView(box,wrap());
         Button export=new Button(this);export.setText("导出官方全部健康数据到文件夹");export.setOnClickListener(v->startActivity(new Intent(this,HealthExportActivity.class)));box.addView(export,wrap());
+        Button local=new Button(this);local.setText("本地健康数据恢复与删除");local.setOnClickListener(v->startActivity(new Intent(this,HealthDataActivity.class)));box.addView(local,wrap());
         if(HistoryImportUi.running())uiHandler.post(()->HistoryImportUi.show(this,()->state.setText(OfficialHistoryStore.status(this))));
     }
     private void buildListener(LinearLayout root) {

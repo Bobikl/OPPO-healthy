@@ -59,6 +59,7 @@
         <activity android:name=".TrendMetricActivity" android:screenOrientation="portrait" android:exported="false" android:theme="@style/DeviceTheme" />
         <activity android:name=".HealthSyncProbeActivity" android:exported="false" android:theme="@style/DeviceTheme" />
         <activity android:name=".HealthExportActivity" android:exported="false" android:theme="@style/DeviceTheme" />
+        <activity android:name=".HealthDataActivity" android:exported="false" android:theme="@style/DeviceTheme" />
         <provider android:name=".AccountSdkProvider" android:authorities="com.example.opponotificationrelay.account.open.sdk.AcOpenCoreProvider" android:enabled="true" android:exported="false" />
         <activity android:name=".AccountWebLoginActivity" android:exported="false" android:theme="@style/DeviceTheme" android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize">
             <intent-filter>

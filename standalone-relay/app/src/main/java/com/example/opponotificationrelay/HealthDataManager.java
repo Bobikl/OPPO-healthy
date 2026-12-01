@@ -51,6 +51,7 @@ final class HealthDataManager {
         }
     }
     synchronized void local(){
+        if(HealthLocalData.pending(context)){data=null;homeData=null;message="正在维护本地健康数据";busy=false;publish();return;}
         if(observers==0)return;localDemand++;if(localPending)return;localPending=true;
         snapshots.execute(()->{
             final long demand; synchronized(this){demand=localDemand;}

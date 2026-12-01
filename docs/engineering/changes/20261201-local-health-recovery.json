@@ -1,0 +1,69 @@
+{
+  "id": "20261201-local-health-recovery",
+  "goal": "恢复官方本机导出到独立版历史，并删除独立版本地健康数据",
+  "kind": "runtime",
+  "risk": "high",
+  "domains": [
+    "D01",
+    "D02",
+    "D03",
+    "D05"
+  ],
+  "scope": [
+    ".gitignore",
+    "PRIVACY.md",
+    "standalone-relay/app/src/main/AndroidManifest.xml",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthBackup.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthLocalData.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthDataActivity.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/SettingsActivity.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/RecentsVisibility.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/OfficialUiActivity.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthSyncManager.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthDataManager.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthExportFiles.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/CloudStore.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/OfficialSettingsClient.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/OfficialHistoryStore.java",
+    "standalone-relay/tests/test_health_recovery.py",
+    "standalone-relay/tests/run_tests.py",
+    "standalone-relay/tests/run_health_home_tests.py",
+    "standalone-relay/tests/README.md",
+    "docs/engineering/README.md",
+    "docs/engineering/audits/FINDINGS.md",
+    "docs/engineering/audits/09-data-integrity-recovery.md",
+    "docs/engineering/decisions/0010-local-health-recovery.md",
+    "docs/engineering/changes/20261201-local-health-recovery.json",
+    "standalone-relay/tests/run_defensive_tests.py"
+  ],
+  "acceptance": [
+    "核对固定文件名、大小、SHA256、表计数、完整性及账号，不把 NULL 转零",
+    "准备失败不发布，恢复时二次校验，恢复副本在共同同步入口隔离",
+    "只删除白名单内本应用健康资料，保留配对、登录、通知和外部备份",
+    "持久维护请求、退出和启动前后台维护阻止旧任务写回；中断及部分失败保留重试状态",
+    "生产所有者正常及失败场景、完整门禁和 Android 全源码编译通过"
+  ],
+  "invariants": [
+    "不修改官方应用或云端数据，不触碰设备",
+    "保留既有未提交同步目标工作",
+    "不执行用户暂缓的真机发布和其他电脑构建验收"
+  ],
+  "impact": [
+    "公共页面基类仅在 pending 时转入独立维护页，避免健康视图与数据库帮助器打开",
+    "自动健康采集持久暂停，用户单独恢复，不自动开启同步或官方读取",
+    "恢复替换导入副本并清空派生显示库，保留原始手表档案",
+    "明确重新导入官方历史跳过恢复副本合并；云和官方写入口实施共同限制",
+    "删除也移除本地未确认上传／同步记录，外部记录不变；界面明确不可撤销"
+  ],
+  "rollback": "见决策 0010；准备失败保留 current，恢复保留原历史与外部备份；确认删除不可撤销，pending 由当前版本完成",
+  "review": "self_review；核对存储、采集、公共页面基类、云和官方写入口，无独立评审者",
+  "required_checks": [
+    "self",
+    "host",
+    "home"
+  ],
+  "deferred": [
+    "用户暂缓真实目录、重启、手机数据恢复／删除及发布验收",
+    "CLOUD-004 HRV、CLOUD-005 腕温 ACK、CLOUD-006 冲突待协议及真实服务端验证，不以本地恢复销项"
+  ]
+}

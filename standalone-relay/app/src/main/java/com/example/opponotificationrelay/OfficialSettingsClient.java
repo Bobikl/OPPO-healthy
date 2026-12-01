@@ -56,6 +56,7 @@ public final class OfficialSettingsClient {
         boolean activity=request!=null && request.optString("operation").endsWith("Activity");
         boolean offlineWrite=activity && "syncActivity".equals(request.optString("operation"));
         boolean write=request!=null && !"exportHistory".equals(operation) && !activity && !"readSleep".equals(request.optString("operation")) && !"readHealth".equals(request.optString("operation")) && !"readHeartRaw".equals(request.optString("operation"));
+        if(offlineWrite)HealthLocalData.requireSync(context);
         if(!BUSY.compareAndSet(false,true))throw new IllegalStateException("BUSY");
         ServiceLease<android.os.IBinder> lease=null;
         try {
@@ -143,6 +144,8 @@ public final class OfficialSettingsClient {
         String code=error.getMessage();
         if(code==null || !code.matches("[A-Z_]{1,64}"))code="READ_FAILED";
         switch(code) {
+            case "HEALTH_LOCAL_RESTORE_ONLY":return "恢复副本仅供本地查看；如需同步，请先重新导入官方历史。";
+            case "HEALTH_MAINTENANCE_PENDING":return "本地健康数据维护尚未完成，请先在数据管理页面重试。";
             case "OFFICIAL_ACCESS_DISABLED":return "已关闭官方数据访问，请在高级设置中开启后再导入。";
             case "HISTORY_NOT_IMPORTED":return "请先在高级设置中一键导入全部个人数据。";
             case "HISTORY_ACCOUNT_CHANGED":return "官方账号与已保存的历史账号不同，未合并，原记录已保留。";

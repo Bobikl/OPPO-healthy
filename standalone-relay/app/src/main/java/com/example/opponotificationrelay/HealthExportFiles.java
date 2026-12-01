@@ -15,7 +15,7 @@ final class HealthExportFiles {
     static void check(BooleanSupplier active)throws InterruptedIOException {
         if(!active.getAsBoolean()||Thread.currentThread().isInterrupted())throw new InterruptedIOException("EXPORT_CANCELLED");
     }
-    private static String hex(byte[] bytes){StringBuilder value=new StringBuilder();for(byte b:bytes)value.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return value.toString();}
+    static String hex(byte[] bytes){StringBuilder value=new StringBuilder();for(byte b:bytes)value.append(String.format(java.util.Locale.ROOT,"%02x",b&255));return value.toString();}
     private static JSONObject write(String name,InputStream source,Destination destination,BooleanSupplier active)throws Exception {
         MessageDigest digest=MessageDigest.getInstance("SHA-256");long bytes=0;
         try(InputStream in=source){

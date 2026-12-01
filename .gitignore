@@ -65,6 +65,7 @@
 !/standalone-relay/tests/test_release_check.py
 !/standalone-relay/tests/test_health_export.py
 !/standalone-relay/tests/test_private_storage.py
+!/standalone-relay/tests/test_health_recovery.py
 !/standalone-relay/tests/run_health_home_tests.py
 !/standalone-relay/tests/run_defensive_tests.py
 !/standalone-relay/tests/README.md

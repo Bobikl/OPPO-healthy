@@ -23,6 +23,7 @@ final class HealthSyncManager {
     void start(){if(scheduled)return;scheduled=true;main.post(tick);}
     void stop(){scheduled=false;generation++;main.removeCallbacks(tick);}
     synchronized void request(boolean force){
+        if(HealthLocalData.paused(context)){messageDevice=RelayConfig.getTargetMac(context);message="本地健康采集已暂停，可在高级设置中恢复";return;}
         String mac=RelayConfig.getTargetMac(context);if(running||interactive)return;
         RfcommWearTransport transport=RfcommWearTransport.getInstance(context);
         if(transport.getState()!=RfcommWearTransport.STATE_READY){messageDevice=mac;message="等待手表连接 · 已保存的数据可离线查看";return;}

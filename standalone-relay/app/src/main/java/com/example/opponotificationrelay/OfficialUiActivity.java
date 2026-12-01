@@ -12,6 +12,7 @@ public abstract class OfficialUiActivity extends Activity {
     private Bundle initial,restore;
     @Override public final void onCreate(Bundle saved){
         super.onCreate(saved);initial=saved==null?null:new Bundle(saved);
+        if(HealthLocalData.pending(this)){startActivity(new android.content.Intent(this,HealthDataActivity.class));finish();return;}
         if(OfficialUiResources.ready())createUi();else{loading(false);prepare();}
     }
     private void loading(boolean failed){

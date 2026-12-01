@@ -26,6 +26,7 @@ final class OfficialSettingsClient {static final AtomicInteger reads=new AtomicI
 final class OfficialHistoryStore {static boolean available(Context c){return true;}}
 final class LocalHealthCalendar {static LocalDate seed;static void read(Context c,String device,String metric,ZoneId zone,Map<LocalDate,Float> dates){if(seed!=null)dates.put(seed,1f);} }
 final class HealthCalendar {static boolean closing(Object listener){return false;}}
+final class HealthLocalData {static boolean pending(Context c){return false;}}
 final class FileLogger {static void w(String tag,String code){} }
 """}
 files=[]
