@@ -7,7 +7,7 @@ import android.widget.*;
 
 /** Explicit local-only actions; no official or cloud restore/delete entry exists. */
 public final class HealthDataActivity extends Activity {
-    private static final int PICK=2102;private TextView status;private Button restore,apply,delete,resume,back,retry,discard;private boolean selecting;
+    private static final int PICK=2102;private TextView status;private Button restore,apply,delete,resume,back,retry,discard,cancelRestore;private boolean selecting;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final Runnable refresh=new Runnable(){public void run(){render();main.postDelayed(this,400);}};
     @Override public void onCreate(Bundle saved){
@@ -19,6 +19,7 @@ public final class HealthDataActivity extends Activity {
         discard=button(body,"丢弃本次恢复暂存",()->{try{HealthLocalData.discard(this);}catch(Exception failure){toast("暂存清理未完成，请稍后重试");}render();});
         resume=button(body,"恢复本地自动采集",()->{try{HealthLocalData.resume(this);HealthSyncManager.get(this).request(true);render();}catch(Exception failure){toast("本地维护尚未完成，请先重试");}});
         retry=button(body,"重试未完成的本地维护",()->{HealthLocalData.startup(this);render();});
+        cancelRestore=button(body,"取消尚未应用的恢复",()->{try{HealthLocalData.cancelRestore(this);}catch(Exception failure){toast("恢复已开始应用或正在执行，请等待并重试维护");}render();});
         back=button(body,"返回首页",()->{startActivity(new Intent(this,MainActivity.class));finish();});
         status=new TextView(this);status.setTextIsSelectable(true);body.addView(status);setContentView(scroll);render();
     }
@@ -29,7 +30,7 @@ public final class HealthDataActivity extends Activity {
             catch(Exception failure){toast("未能开始维护，请结束录音、导入或导出任务后重试");render();}
         }).show();}
     private void render(){if(status==null)return;boolean pending=HealthLocalData.pending(this),working=HealthLocalData.restoring()||HealthLocalData.maintenanceRunning(),ready=HealthLocalData.prepared(this);
-        status.setText(HealthLocalData.status(this)+(HealthLocalData.paused(this)?"\n自动健康采集已暂停":"\n自动健康采集可运行"));restore.setEnabled(!pending&&!working&&!ready&&!selecting);apply.setEnabled(!pending&&!working&&ready);discard.setEnabled(!pending&&!working&&ready);delete.setEnabled(!pending&&!working);resume.setEnabled(!pending&&!working&&HealthLocalData.paused(this));retry.setEnabled(pending&&!working);back.setEnabled(!pending&&!working);
+        status.setText(HealthLocalData.status(this)+(HealthLocalData.paused(this)?"\n自动健康采集已暂停":"\n自动健康采集可运行"));restore.setEnabled(!pending&&!working&&!ready&&!selecting);apply.setEnabled(!pending&&!working&&ready);discard.setEnabled(!pending&&!working&&ready);delete.setEnabled(!pending&&!working);resume.setEnabled(!pending&&!working&&HealthLocalData.paused(this));retry.setEnabled(pending&&!working);cancelRestore.setEnabled(HealthLocalData.canCancelRestore(this));back.setEnabled(!pending&&!working);
     }
     @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request!=PICK)return;selecting=false;if(result==RESULT_OK&&data!=null&&data.getData()!=null)try{HealthLocalData.prepare(this,data.getData());}catch(Exception failure){toast("无法开始核对，请先结束导入、导出或录音任务");}render();}
     @Override protected void onResume(){super.onResume();refresh.run();}

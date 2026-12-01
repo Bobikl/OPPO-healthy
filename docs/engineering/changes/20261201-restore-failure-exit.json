@@ -1,0 +1,11 @@
+{
+ "id":"20261201-restore-failure-exit","goal":"恢复未应用时允许取消，避免账号或备份失败将设置入口长期锁住",
+ "kind":"runtime","risk":"medium","domains":["D01","D02"],
+ "scope":["standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthLocalData.java","standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthDataActivity.java","standalone-relay/tests/test_health_recovery.py","docs/engineering/decisions/0010-local-health-recovery.md","docs/engineering/changes/20261201-restore-failure-exit.json"],
+ "acceptance":["坏备份或账号变化在发布前失败后可取消维护，保留 current 与自动采集暂停", "已切换指针但完成标记失败时禁止取消，重试幂等完成", "状态保存失败也根据 pending 明示未完成，不展示成功", "生产代码失败场景、完整回归及 Android 编译通过"],
+ "invariants":["不提供删除后的撤销承诺", "不修改官方、云端、配对或既有同步工作"],
+ "impact":["未应用恢复可解除公共页面门禁，便于修复账号或重新选择备份", "执行中或已应用恢复仍由既有启动维护完成，保留防止旧缓存混入的边界"],
+ "rollback":"回退本批将失去发布前恢复取消入口；维护及文件格式不变",
+ "review":"self_review，补充恢复前后两种失败状态，没有独立评审者",
+ "required_checks":["self","host","home"],"deferred":["用户暂缓真实设备目录与重启验收"]
+}

@@ -18,7 +18,7 @@ final class HealthLocalData {
     static boolean localRestore(Context c){return state(c).getBoolean("restore_local_only",false);}
     static void requireReady(Context c)throws IOException {if(pending(c))throw new IOException("HEALTH_MAINTENANCE_PENDING");}
     static void requireSync(Context c)throws IOException {if(pending(c)||localRestore(c))throw new IOException("HEALTH_LOCAL_RESTORE_ONLY");}
-    static String status(Context c){return state(c).getString("last_result","恢复仅写入独立版历史库。删除仅处理独立版的本地健康数据。");}
+    static String status(Context c){String text=state(c).getString("last_result","恢复仅写入独立版历史库。删除仅处理独立版的本地健康数据。");return pending(c)?text+"\n本地维护尚未完成，请等待或重试。":text;}
     static boolean restoring(){return restoring;}
     static boolean prepared(Context c){return !state(c).getString("ready","").isEmpty();}
     static void resume(Context c)throws IOException {if(pending(c))throw new IOException("HEALTH_MAINTENANCE_PENDING");if(!state(c).edit().putBoolean("paused",false).commit())throw new IOException("HISTORY_SAVE");}
@@ -60,6 +60,14 @@ final class HealthLocalData {
         idle(c);requireReady(c);String ready=state(c).getString("ready","");if(ready.isEmpty())return;
         File file=stage(c,ready),current=OfficialHistoryStore.current(c);if(file.equals(current))throw new IOException("RESTORE_STAGE");
         OfficialHistoryStore.remove(file);if(!state(c).edit().remove("ready").putString("last_result","已丢弃本次私有恢复暂存，外部备份及现有健康数据保留。").commit())throw new IOException("HISTORY_SAVE");
+    }
+    static synchronized boolean canCancelRestore(Context c){
+        if(maintenanceRunning||!"restore".equals(state(c).getString("pending","")))return false;
+        File current=OfficialHistoryStore.current(c);return current==null||!current.getName().equals(state(c).getString("ready",""));
+    }
+    static synchronized void cancelRestore(Context c)throws Exception {
+        if(!canCancelRestore(c))throw new IOException("RESTORE_ALREADY_PUBLISHED");
+        if(!state(c).edit().remove("pending").putString("last_result","已取消尚未应用的恢复，现有健康数据保留。可丢弃暂存后重新选择备份。").commit())throw new IOException("HISTORY_SAVE");
     }
     private static boolean maintenanceRunning;
     static synchronized void startup(Context c){
