@@ -1,0 +1,11 @@
+{
+ "id":"20261201-privacy-followup","goal":"启用私密安全报告，记录第三方通信静态审查及动态待验范围",
+ "kind":"docs","risk":"low","domains":["D00","D07"],
+ "scope":["SECURITY.md","PRIVACY.md","docs/engineering/audits/10-privacy-network-inventory.md","docs/engineering/audits/FINDINGS.md","docs/engineering/README.md","docs/engineering/changes/20261201-privacy-followup.json"],
+ "acceptance":["GitHub 官方接口回读 enabled=true，安全反馈链接指向实际仓库", "自主请求、官方 provider 初始化、遥测开关及运行依赖静态候选分别记录", "清楚保留第三方动态联网、真实设备和云协议待验证范围", "UTF-8、引用与本地文档门禁通过"],
+ "invariants":["不发送 Issue、评论或其他消息", "不运行第三方组件、不访问候选主机、不触碰手机或用户数据", "不将地址字符串与原生符号当作真实流量"],
+ "impact":["安全报告从公开摘要联系改为已启用的私密入口", "隐私说明补齐知识卡外部网页及关闭同步后的第三方通信待核验范围"],
+ "rollback":"文档可回退；私密报告保持启用，关闭需维护者明确选择",
+ "review":"self_review；没有独立评审，未发起含敏感信息的测试报告",
+ "required_checks":["self"],"deferred":["PRIV-002 真实组件流量核验", "配对加密、本地恢复／删除的真实设备验收", "CLOUD-004／005／006 协议与服务端确认"]
+}

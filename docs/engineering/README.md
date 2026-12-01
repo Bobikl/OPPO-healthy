@@ -25,6 +25,7 @@
 | [决策 0008](decisions/0008-official-health-export.md) | 独立导出所有者、凭据清理、目录权限及完成清单 |
 | [决策 0009](decisions/0009-private-credential-storage.md) | 配对缓存加密迁移、账号文件兼容及失败处理 |
 | [决策 0010](decisions/0010-local-health-recovery.md) | 独立版本地备份恢复、删除、启动维护与同步隔离 |
+| [通信与安全反馈整改](audits/10-privacy-network-inventory.md) | 自主／第三方网络入口、静态清单、动态待验及私密报告开关 |
 | [领域 02—07](AUDIT_PLAN.md) | 存储、同步、连接、设置、分析与依赖关键边界的首轮审查 |
 | [资料来源](SOURCES.md) | 公开工程资料与本项目采用方式 |
 

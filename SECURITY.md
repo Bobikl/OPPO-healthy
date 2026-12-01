@@ -2,10 +2,10 @@
 
 凭据泄露、越权读取、账号／设备数据错归和非预期上传等问题，请先私下报告。不要在公开 Issue、评论或附件中放置数据库、配对二维码、密钥、令牌、通知正文、录音或个人健康记录。
 
-目前请先创建只含不敏感摘要的 Issue，注明需要私下沟通，等待维护者提供私密联系渠道后再传原始材料。
+请通过仓库的 [私密漏洞报告入口](https://github.com/Bobikl/OPPO-healthy/security/advisories/new) 提交。不要把敏感原始材料发到公开 Issue。
 
-2026-12-01 已通过 GitHub 接口核对：仓库私密漏洞报告尚未启用，也未设置额外私密邮箱。本轮没有修改开关。后续启用后，可在仓库安全页面通过 **Report a vulnerability** 私密提交。[GitHub 私密报告说明](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
+2026-12-01 已开启 GitHub 私密漏洞报告，并通过接口重新核对 enabled=true。登录 GitHub 后可从仓库 Security 页面选择 **Report a vulnerability**；未设置额外私密邮箱。
 
 报告应包含受影响版本／环境、最小复现、实际影响及必要的脱敏证据。请使用自己控制的设备和合成数据验证，不读取或影响他人账号和记录。维护者核对后记录处理状态；修复版本完成相应验证后再更新公开说明。
 
-当前配对缓存加密迁移、第三方通信动态核验和完整数据恢复仍有待办，见 [问题台账](docs/engineering/audits/FINDINGS.md)。
+配对加密迁移和本地恢复／删除已实现，真实设备验收待执行；第三方通信动态核验及云同步仍有待办，见 [问题台账](docs/engineering/audits/FINDINGS.md)。
