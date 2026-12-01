@@ -1,0 +1,38 @@
+{
+  "id": "20261201-pairing-encryption",
+  "goal": "将配对缓存迁移至 Keystore 认证加密存储，并共用既有账号密文封装",
+  "kind": "runtime",
+  "risk": "high",
+  "scope": [
+    ".gitignore", "PRIVACY.md", "standalone-relay/tests/run_tests.py", "standalone-relay/tests/CloudUploadProbe.java",
+    "standalone-relay/tests/test_private_storage.py", "standalone-relay/tests/README.md", "standalone-relay/tests/HealthPageTransitionTest.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/RelayConfig.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/PrivateJsonFile.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/PairingCredentialStore.java",
+    "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthAccountStore.java",
+    "docs/engineering/decisions/0009-private-credential-storage.md",
+    "docs/engineering/audits/FINDINGS.md", "docs/engineering/README.md",
+    "docs/engineering/changes/20261201-pairing-encryption.json"
+  ],
+  "domains": ["D04", "D07"],
+  "acceptance": [
+    "配对缓存使用独立 Keystore AES-GCM 密钥、AAD 和 NoBackup 原子文件；不改手表长期密钥",
+    "旧明文经 schema／MAC 校验，加密写入并重新解密核对后才移除；失败保留原材料，清理未完成明确显示",
+    "已有密文损坏、错误 AAD 或密钥缺失时不回退到旧明文、不自动替换配对材料",
+    "账号会话与配置继续读取原格式、原 alias 和 AAD，公共封装覆盖两个消费者",
+    "界面状态通过后台读取，不在设置页刷新中执行 Keystore／文件解密",
+    "模拟平台与真实 JCE 覆盖迁移、兼容、篡改、缺钥、写入／清理失败及认证标记；完整门禁通过"
+  ],
+  "invariants": ["不连接设备、不改变官方文件或云数据", "保留已有未提交同步工作", "不进行用户暂缓的真机发布验收及交付环境配置"],
+  "impact": [
+    "RelayConfig 保留凭据读取接口，消费者包括蓝牙认证、健康数据归属及诊断状态；测试入口改用统一保存方法",
+    "HealthAccountStore 的密文读写下沉公共所有者，既有字节格式不变",
+    "新导入先撤销旧验证标记，写入失败恢复旧标记；新凭据只在实际重新鉴权后获得验证状态",
+    "迁移清理失败仍可使用已验证的密文，但状态提示旧明文待清理；加密或解密失败不删原缓存",
+    "完整回归发现既有月范围断言在每月 1／2 日误把两日窗口当成不完整本月；测试改用上一个完整月，保留不完整范围拒绝断言，不改页面运行逻辑"
+  ],
+  "rollback": "旧版不支持新密文；回退前需在目标旧版通过现有官方只读导入重建缓存，不导出明文密钥；不自动降级或删除加密文件",
+  "review": "self_review；按决策 0009 核对两个加密消费者及全部凭据调用者，无独立评审者",
+  "required_checks": ["self", "host", "home"],
+  "deferred": ["用户暂缓真机验收；真实 Keystore、认证与重连另验，主机测试不冒称真机通过", "其余第三方通信动态审计仍保留"]
+}

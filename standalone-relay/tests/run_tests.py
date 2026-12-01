@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build_environment import java_bin, json_jar
 JAVA = java_bin()
 os.environ.setdefault("JSON_JAR", str(json_jar()))
-for module in ("test_build_environment.py", "test_release_check.py", "test_health_export.py"):
+for module in ("test_build_environment.py", "test_release_check.py", "test_health_export.py", "test_private_storage.py"):
     subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", str(ROOT / "tests"),
                     "-p", module], check=True, timeout=30)
 SOURCE = ROOT / "app/src/main/java/com/example/opponotificationrelay"

@@ -75,7 +75,7 @@ public final class CloudUploadProbe {
    check(failed&&ready,"DNS_BEFORE_WRITE_REMAINS_RETRYABLE");remote.notSent=false;
    // Successful OAF authentication must survive harmless JSON formatting differences.
    SharedPreferences credentials=RelayConfig.getPrefs(c);JSONObject pairing=new JSONObject().put("schema",2).put("uuidType",1).put("transport",2).put("mac","01:02:03:04:05:06").put("ksc",android.util.Base64.encodeToString(new byte[16],android.util.Base64.NO_WRAP)).put("localDeviceId",android.util.Base64.encodeToString(new byte[6],android.util.Base64.NO_WRAP)).put("kscAlias",android.util.Base64.encodeToString(new byte[6],android.util.Base64.NO_WRAP));
-   credentials.edit().putString("target_mac",pairing.getString("mac")).putString("oaf_credentials",pairing.toString(2)).commit();RelayConfig.markCredentialsVerified(c,pairing);
+   credentials.edit().putString("target_mac",pairing.getString("mac")).commit();RelayConfig.saveCredentials(c,pairing);RelayConfig.markCredentialsVerified(c,pairing);
    check(credentials.getLong("credentials_verified_at",0)>0,"AUTH_MARKER_USES_CREDENTIAL_VALUES_NOT_JSON_FORMAT");
    credentials.edit().remove("credentials_verified_at").commit();JSONObject changed=new JSONObject(pairing.toString()).put("ksc",android.util.Base64.encodeToString(new byte[]{1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},android.util.Base64.NO_WRAP));RelayConfig.markCredentialsVerified(c,changed);
    check(credentials.getLong("credentials_verified_at",0)==0,"AUTH_MARKER_REJECTS_CHANGED_KEY");

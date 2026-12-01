@@ -23,6 +23,7 @@
 | [隐私](../../PRIVACY.md)、[贡献](../../CONTRIBUTING.md)与[安全反馈](../../SECURITY.md) | 用户数据去向、保管与最小反馈材料，以及贡献边界 |
 | [数据完整性与恢复](audits/09-data-integrity-recovery.md) | 第六项分项现状、官方本机导出及尚未完成的恢复边界 |
 | [决策 0008](decisions/0008-official-health-export.md) | 独立导出所有者、凭据清理、目录权限及完成清单 |
+| [决策 0009](decisions/0009-private-credential-storage.md) | 配对缓存加密迁移、账号文件兼容及失败处理 |
 | [领域 02—07](AUDIT_PLAN.md) | 存储、同步、连接、设置、分析与依赖关键边界的首轮审查 |
 | [资料来源](SOURCES.md) | 公开工程资料与本项目采用方式 |
 

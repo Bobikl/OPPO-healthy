@@ -17,8 +17,8 @@ public final class HealthPageTransitionTest {
         HealthMetricsData updated=snapshot(day.plusDays(1));check(t.update(updated,empty,day.plusDays(1),DEVICE,true)&&t.keepScroll());
         check(t.update(null,updated,day.plusDays(1),"AA:BB:CC:DD:EE:02",true));check(!t.update(updated,null,day.plusDays(1),"AA:BB:CC:DD:EE:02",true));
         TimeZone original=TimeZone.getDefault();try{TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.systemDefault().equals(ZoneId.of("Pacific/Honolulu"))?"UTC":"Pacific/Honolulu"));check(t.update(null,updated,day.plusDays(1),DEVICE,true));check(!t.update(updated,null,day.plusDays(1),DEVICE,true));}finally{TimeZone.setDefault(original);}
-        HealthMetricsData.Period month=new HealthMetricsData.Period(today,2);t.select(month);HealthMetricsData shortWindow=snapshot(today);check(!t.update(shortWindow,null,today,DEVICE,true));
-        HealthMetricsData full=snapshot(today);full.window=new HealthSnapshotWindow(month.start,today.plusDays(1),today);check(t.update(full,null,today,DEVICE,true)&&!t.keepScroll());
+        LocalDate monthDate=today.withDayOfMonth(1).minusDays(1);HealthMetricsData.Period month=new HealthMetricsData.Period(monthDate,2);t.select(month);HealthMetricsData shortMonth=snapshot(monthDate);check(!t.update(shortMonth,null,monthDate,DEVICE,true));
+        HealthMetricsData full=snapshot(monthDate);full.window=new HealthSnapshotWindow(month.start,month.end.plusDays(1),monthDate);check(t.update(full,null,monthDate,DEVICE,true)&&!t.keepScroll());HealthMetricsData shortWindow=snapshot(today);
         t.select(new HealthMetricsData.Period(day,0));HealthMetricsData missingWindow=new HealthMetricsData();missingWindow.device=DEVICE;check(!t.update(missingWindow,previous,day,DEVICE,true));check(t.update(null,missingWindow,day,DEVICE,true));
         HealthMetricsData first=snapshot(LocalDate.of(2019,1,1));first.window=new HealthSnapshotWindow(LocalDate.of(2019,1,1),LocalDate.of(2019,1,3),LocalDate.of(2019,1,1));t.select(new HealthMetricsData.Period(LocalDate.of(2019,1,1),1));check(!t.update(first,null,LocalDate.of(2019,1,1),DEVICE,true));
         for(int mode=0;mode<4;mode++){
