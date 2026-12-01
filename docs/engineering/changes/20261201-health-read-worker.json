@@ -1,0 +1,11 @@
+{
+  "id": "20261201-health-read-worker", "goal": "公共健康读取合并过期请求并限制排队容量",
+  "kind": "runtime", "risk": "medium", "domains": ["D01", "D02"],
+  "scope": ["standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthReadWorker.java", "standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthDataManager.java", "standalone-relay/tests/HealthReadWorkerTest.java", "standalone-relay/tests/HealthHomeCacheTest.java", "standalone-relay/tests/run_health_home_tests.py", "standalone-relay/tests/run_tests.py", "docs/engineering/changes/20261201-health-read-worker.json", "docs/engineering/audits/FINDINGS.md"],
+  "acceptance": ["所有详情共用一个读取所有者；摘要、原始明细、日历各保留至多一个最新等待请求", "被替换请求释放 pending；正在读取的旧请求按现有账号／设备／时区／代次门禁退出", "连续切日期仍及时得到本地快照，最终日期正确；日历旧回调不能打开新请求之前的面板", "三万次替换、停止、拒绝提交与既有主页／详情回归通过"],
+  "invariants": ["不更改绘制组件或各指标数据语义", "不改云协议或数据写入权", "保留既有未完成同步工作"],
+  "impact": ["公共 HealthDataManager 的全部详情、活动大卡及日历消费者统一受益", "本地快照执行器继续使用已有 localDemand 单任务合并，不重复另建机制", "运行中读取不强行中断 SQLite／Root；在既有有界页完成后复核代次", "替换排队的读取不调用 UI；最新读取完成后沿现有发布路径通知页面"],
+  "rollback": "回退本批恢复旧读取执行器；不涉及数据库格式或用户配置迁移",
+  "review": "self_review；共同入口及主页、血氧、腕温等消费者以实际管理器夹具核对，无独立评审者",
+  "required_checks": ["self", "host", "home"], "deferred": ["用户暂缓真机性能与发布验收；不从主机队列测试推定帧率改善", "共享健康提交与蓝牙请求调度继续按台账逐项审查，不声明第七项全部完成"]
+}

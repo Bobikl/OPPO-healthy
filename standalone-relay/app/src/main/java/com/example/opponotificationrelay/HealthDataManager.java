@@ -14,7 +14,7 @@ final class HealthDataManager {
     private static HealthDataManager instance;
     static synchronized HealthDataManager get(Context c){if(instance==null)instance=new HealthDataManager(c.getApplicationContext());return instance;}
     private final Context context;private final Handler main=new Handler(Looper.getMainLooper());
-    private final ExecutorService worker=Executors.newSingleThreadExecutor(r->new Thread(r,"health-detail-read"));
+    private final HealthReadWorker worker=new HealthReadWorker();
     private final ExecutorService snapshots=Executors.newSingleThreadExecutor(r->new Thread(r,"health-cache-read"));
     private long localDemand;
     private volatile HealthMetricsData homeData;private volatile long homeRevision=-1;
@@ -60,15 +60,17 @@ final class HealthDataManager {
         });
     }
     void historyChanged(){HealthMetricsStore.get(context).invalidateRanges();synchronized(this){requestGeneration++;attempted.clear();requestedWindow="";data=null;localRevision=-1;homeData=null;homeRevision=-1;}context.getSharedPreferences("health_ui",0).edit().putInt("detail_projection",0).apply();main.post(()->{if(observers>0){HealthSnapshotWindow wanted=selected;requestRange(wanted.start,wanted.end,wanted.anchor,false,true,false,wanted.content);requestRange(wanted.detailStart,wanted.detailEnd,wanted.anchor,true,true);}});}
+    private volatile long calendarGeneration;
     void calendar(String metric,java.util.function.BiConsumer<Map<LocalDate,Float>,String> callback){
+        long request=++calendarGeneration;
         String device=RelayConfig.getTargetMac(context),zone=ZoneId.systemDefault().getId();
-        worker.execute(()->{Map<LocalDate,Float> dates=new HashMap<>();String error="";try{
+        worker.latest(HealthReadWorker.Lane.CALENDAR,()->{Map<LocalDate,Float> dates=new HashMap<>();String error="";try{
             LocalHealthCalendar.read(context,device,metric,ZoneId.of(zone),dates);
             JSONObject result=OfficialHistoryStore.available(context)?new OfficialSettingsClient(context).calendar(device,metric,zone):new JSONObject().put("calendar",new JSONArray());JSONArray rows=result.getJSONArray("calendar");if(rows.length()>10000)throw new java.io.IOException("CALENDAR_LIMIT");
             for(int i=0;i<rows.length();i++){LocalDate date=LocalDate.parse(rows.getString(i));if(date.isBefore(LocalDate.of(2019,1,1))||date.isAfter(LocalDate.now()))throw new java.io.IOException("CALENDAR_DATE");dates.put(date,1f);}
         }catch(Exception e){error="历史日期尚未读取完整，请稍后重新打开日历";}
-            String message=error;main.post(()->{if(device.equals(RelayConfig.getTargetMac(context))&&zone.equals(ZoneId.systemDefault().getId()))callback.accept(dates,message);});
-        });
+            String message=error;main.post(()->{if(request==calendarGeneration&&device.equals(RelayConfig.getTargetMac(context))&&zone.equals(ZoneId.systemDefault().getId()))callback.accept(dates,message);});
+        },()->{});
     }
     void requestOxygenDay(LocalDate anchor){requestRange(anchor.minusDays(1),anchor.plusDays(1),anchor,false,false,true);}
     private volatile long requestGeneration;private String requestedWindow="";
@@ -101,7 +103,7 @@ final class HealthDataManager {
             Long last=attempted.get(key);if(!force&&last!=null&&SystemClock.elapsedRealtime()-last<60000)return;
             if(!pending.add(pendingKey))return;if(attempted.size()>256)attempted.clear();attempted.put(key,SystemClock.elapsedRealtime());
         }
-        worker.execute(()->{try{
+        worker.latest(raw?HealthReadWorker.Lane.RAW:HealthReadWorker.Lane.SUMMARY,()->{try{
             if(!current(mac,raw,generation))return;local();HealthMetricsStore store=HealthMetricsStore.get(context);
             boolean refresh=force||context.getSharedPreferences("health_ui",0).getInt("detail_projection",0)!=11;
             busy=true;message=data==null||!data.officialLoaded?"正在读取历史记录…":"";publish();
@@ -117,8 +119,9 @@ final class HealthDataManager {
             if(!raw)context.getSharedPreferences("health_ui",0).edit().putInt("detail_projection",11).apply();
             message="";if(imported)local();
         }catch(Exception e){if(current(mac,raw,generation)){String code=e.getMessage();message="BUSY".equals(code)?"历史记录稍后重试":HealthReadWindow.capacity(code)?"部分日期记录过多 · 已保存的数据仍可查看":"历史记录读取未完成 · 已保存的数据仍可查看";FileLogger.w("HealthDetails",code!=null&&code.matches("[A-Z_]{1,64}")?code:"READ_FAILED");}}
-        finally{try{if(current(mac,raw,generation))local();}catch(Exception ignored){}busy=false;synchronized(this){pending.remove(pendingKey);if(!current(mac,raw,generation))attempted.remove(key);}publish();}});
+        finally{try{if(current(mac,raw,generation))local();}catch(Exception ignored){}busy=false;releaseRequest(pendingKey,key,mac,raw,generation);publish();}},()->releaseRequest(pendingKey,key,mac,raw,generation));
     }
+    private synchronized void releaseRequest(String pendingKey,String key,String mac,boolean raw,long generation){pending.remove(pendingKey);if(!current(mac,raw,generation))attempted.remove(key);}
     private boolean current(String mac,boolean raw,long generation){return observers>0&&mac.equalsIgnoreCase(RelayConfig.getTargetMac(context))&&generation==requestGeneration&&selected.zone.equals(ZoneId.systemDefault());}
     private boolean readPage(String mac,HealthReadWindow page,boolean raw,boolean force,long generation,HealthMetricsStore store)throws Exception {
         if(!current(mac,raw,generation))return false;

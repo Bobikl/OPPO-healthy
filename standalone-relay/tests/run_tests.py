@@ -31,6 +31,8 @@ names.append("WatchSunshineProjection")
 names.append("WatchWristProjection")
 extra.append(str(ROOT / "tests/WatchWristTest.java"))
 names.append("HealthPageTransition")
+names.append("HealthReadWorker")
+extra.append(str(ROOT / "tests/HealthReadWorkerTest.java"))
 extra.append(str(ROOT / "tests/HealthPageTransitionTest.java"))
 extra.append(str(ROOT / "tests/WatchSunshineTest.java"))
 extra.append(str(ROOT / "tests/HealthMetricsTest.java"))
@@ -157,7 +159,7 @@ subprocess.run([str(JAVA / "java.exe"), "-Dfile.encoding=UTF-8", "-cp", str(BUIL
 subprocess.run([str(JAVA / "java.exe"), "-Dfile.encoding=UTF-8", "-cp", str(BUILD), "com.example.opponotificationrelay.WatchOxygenTest"], check=True, timeout=15, encoding="utf-8")
 subprocess.run([str(JAVA / "java.exe"), "-Dfile.encoding=UTF-8", "-cp", str(BUILD), "com.example.opponotificationrelay.WatchSunshineTest"], check=True, timeout=15, encoding="utf-8")
 subprocess.run([str(JAVA / "java.exe"), "-Dfile.encoding=UTF-8", "-cp", str(BUILD), "com.example.opponotificationrelay.HealthPageTransitionTest"], check=True, timeout=15, encoding="utf-8")
-for test in ("OsaAnalysisScopeTest", "NativeAssetIntegrityTest", "HealthPageReadinessTest"):
+for test in ("OsaAnalysisScopeTest", "NativeAssetIntegrityTest", "HealthPageReadinessTest", "HealthReadWorkerTest"):
     subprocess.run([str(JAVA / "java.exe"), "-Dfile.encoding=UTF-8", "-cp", str(BUILD),
                     "com.example.opponotificationrelay." + test], check=True, timeout=15, encoding="utf-8")
 

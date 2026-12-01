@@ -32,7 +32,7 @@ files=[]
 for name,text in stubs.items():
  target=BUILD/"fixtures"/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text,encoding="utf-8");assert target.read_text(encoding="utf-8")==text;files.append(str(target))
 classes=BUILD/"classes";classes.mkdir(exist_ok=True)
-actual=[SOURCE/(name+".java") for name in ["HealthDataManager","HealthMetricsData","HealthSnapshotWindow","HealthReadWindow","HealthTime","DailyActivityData","HealthProto","HealthSetting","HealthPageReadiness","OxygenChartData"]]
+actual=[SOURCE/(name+".java") for name in ["HealthDataManager","HealthReadWorker","HealthMetricsData","HealthSnapshotWindow","HealthReadWindow","HealthTime","DailyActivityData","HealthProto","HealthSetting","HealthPageReadiness","OxygenChartData"]]
 subprocess.run([str(JAVA/"javac.exe"),"-J-Dfile.encoding=UTF-8","-encoding","UTF-8","-cp",str(SDK),"-d",str(classes),*files,*map(str,actual),str(ROOT/"tests/HealthHomeCacheTest.java")],check=True)
 subprocess.run([str(JAVA/"java.exe"),"-Dfile.encoding=UTF-8","-cp",str(classes)+os.pathsep+str(SDK),"com.example.opponotificationrelay.HealthHomeCacheTest"],check=True,timeout=20)
 

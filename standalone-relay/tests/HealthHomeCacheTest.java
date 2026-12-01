@@ -66,6 +66,7 @@ public final class HealthHomeCacheTest {
    CountDownLatch reading=new CountDownLatch(1),resume=new CountDownLatch(1);Field readsQueue=HealthDataManager.class.getDeclaredField("worker");readsQueue.setAccessible(true);
    ((ExecutorService)readsQueue.get(manager)).execute(()->{reading.countDown();try{resume.await(5,TimeUnit.SECONDS);}catch(InterruptedException e){Thread.currentThread().interrupt();}});
    check(reading.await(2,TimeUnit.SECONDS),"CAN_DELAY_HISTORY_IMPORT");
+   HealthReadWorker shared=(HealthReadWorker)readsQueue.get(manager);
    try{for(int offset:new int[]{-1,-2,-3,-2,-1,0}){LocalDate target=day.plusDays(offset);manager.requestOxygenDay(target);awaitLocal(manager,target);
     check(manager.locallyReady(manager.snapshot()),"EVERY_CLICK_HAS_LOCAL_SNAPSHOT");check(manager.hasPendingRequests()&&!manager.settled(manager.snapshot()),"LOCAL_READY_DOES_NOT_CLAIM_IMPORT_FINISHED");
    }
@@ -74,6 +75,8 @@ public final class HealthHomeCacheTest {
     check(manager.presentationReady(manager.snapshot(),HealthPageReadiness.Content.SUMMARY,target),"COVERED_WEEK_READY_DURING_IMPORT");
     check(!manager.settled(manager.snapshot()),"SUMMARY_READY_DOES_NOT_CLAIM_IMPORT_FINISHED");
    }
+   check(shared.getQueue().size()<=3,"SUMMARY_RAW_CALENDAR_QUEUE_BOUNDED");
+   Field pending=HealthDataManager.class.getDeclaredField("pending");pending.setAccessible(true);check(((Set<?>)pending.get(manager)).size()<=3,"REPLACED_REQUESTS_RELEASE_BOOKKEEPING");
    HealthMetricsStore.coverage=false;HealthMetricsStore.version++;manager.local();
    long limit=System.nanoTime()+3_000_000_000L;while(System.nanoTime()<limit&&manager.snapshot().summaryComplete){Handler.drain();Thread.sleep(5);}
    check(!manager.snapshot().summaryComplete,"UNCOVERED_CACHE_STAYS_EXPLICIT");
