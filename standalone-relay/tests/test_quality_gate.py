@@ -49,6 +49,15 @@ class QualityGateTest(unittest.TestCase):
         self.write("docs/engineering/新增.md", "约束")
         self.assertEqual(self.inspect(), ["docs/engineering/新增.md"])
 
+    def test_privacy_community_documents_and_issue_template_are_scoped(self):
+        for name in ("PRIVACY.md", "CONTRIBUTING.md", "SECURITY.md", ".github/ISSUE_TEMPLATE/bug_report.md"):
+            with self.subTest(name=name):
+                self.write(name, "隐私与反馈说明\n")
+                with self.assertRaisesRegex(gate.GateError, "OUTSIDE_DECLARED_SCOPE"):
+                    self.inspect()
+                self.record["scope"].append(name)
+                self.assertIn(name, self.inspect())
+
     def test_deleted_source_cannot_escape_scope(self):
         (self.root / "standalone-relay/app/src/main/java/Existing.java").unlink()
         with self.assertRaisesRegex(gate.GateError, "OUTSIDE_DECLARED_SCOPE"):

@@ -20,6 +20,7 @@
 | [开源与第三方材料边界](audits/08-publication-boundary.md) | 逆向重实现案例、材料清单、源码／APK／历史处置建议与待确认许可 |
 | [当前源码与 APK 分发路线](../../DISTRIBUTION.md) | 维护者选定的完整实现分发、非商业源码可见许可及第三方核对状态 |
 | [签名、升级与版本交付](RELEASE.md) | 既有签名延续、发布前校验、稳定／测试版及真实升级验收 |
+| [隐私](../../PRIVACY.md)、[贡献](../../CONTRIBUTING.md)与[安全反馈](../../SECURITY.md) | 用户数据去向、保管与最小反馈材料，以及贡献边界 |
 | [数据完整性与恢复](audits/09-data-integrity-recovery.md) | 第六项分项现状、官方本机导出及尚未完成的恢复边界 |
 | [决策 0008](decisions/0008-official-health-export.md) | 独立导出所有者、凭据清理、目录权限及完成清单 |
 | [领域 02—07](AUDIT_PLAN.md) | 存储、同步、连接、设置、分析与依赖关键边界的首轮审查 |

@@ -6,6 +6,14 @@
 !/LICENSE.md
 !/THIRD_PARTY_MATERIALS.md
 !/DISTRIBUTION.md
+!/PRIVACY.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/.github/
+/.github/*
+!/.github/ISSUE_TEMPLATE/
+/.github/ISSUE_TEMPLATE/*
+!/.github/ISSUE_TEMPLATE/bug_report.md
 !/standalone-relay/
 /standalone-relay/*
 !/standalone-relay/app/

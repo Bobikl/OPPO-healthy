@@ -11,6 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ("AGENTS.md", ".gitignore", "README.md", "CHANGELOG.md", "PROJECT-CONTEXT.md",
+         "PRIVACY.md", "CONTRIBUTING.md", "SECURITY.md", ".github/ISSUE_TEMPLATE/bug_report.md",
          "01-account-login.md", "02-watch-pairing.md", "03-cloud-data-sync.md",
          "04-three-layer-architecture.md", "05-review-1.0.82-and-cloud-adaptation.md",
          "standalone-relay/build.ps1", "standalone-relay/version.txt")

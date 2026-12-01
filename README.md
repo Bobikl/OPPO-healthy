@@ -180,6 +180,12 @@ CHANGELOG.md          近期改动说明
 
 仓库提供源码、测试和依赖生成说明。官方应用的静态拆解代码、DEX 和已提取资源单独放在 [official-app](official-app/README.md)。个人配对信息、健康记录、运行日志、截图、签名密钥及完整应用安装包不纳入 Git 提交。
 
+## 隐私与反馈
+
+本项目不通过应用主动向开发者或维护者收集、回传用户信息，不设置自建用户信息收集服务，也不自动上传日志或健康数据库。通知、健康查看等功能在本机处理所需数据；登录与官方云同步会按相关功能和用户设置访问官方服务。详见 [隐私与数据使用说明](PRIVACY.md)。
+
+导出文件包含明文健康与身份信息，请妥善保管。反馈问题前检查并脱敏，不要上传数据库、配对材料、令牌、录音或完整日志包。普通问题使用 [Issues](https://github.com/Bobikl/OPPO-healthy/issues)，贡献和敏感问题分别见 [贡献说明](CONTRIBUTING.md) 与 [安全反馈](SECURITY.md)。
+
 ## 许可与材料来源
 
 自主部分的使用、修改和分发条件见 [LICENSE.md](LICENSE.md)。官方提取材料和第三方开源组件的来源与适用边界见 [THIRD_PARTY_MATERIALS.md](THIRD_PARTY_MATERIALS.md)。成品发布、源码对应关系和后续逐步替换路线见 [DISTRIBUTION.md](DISTRIBUTION.md)。完整分发当前实现不等于已获得全部第三方材料的分发许可。
