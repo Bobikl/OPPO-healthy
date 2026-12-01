@@ -40,13 +40,8 @@ final class HealthSyncManager {
     }
     private Received read(String mac,int token,HealthSyncProtocol.Request request,long limit)throws Exception{
         RfcommWearTransport transport=RfcommWearTransport.getInstance(context);long until=Math.min(limit,SystemClock.elapsedRealtime()+25000);
-        OafHealthChannel.Snapshot state=transport.healthSettings();if(!state.connected&&!state.busy)transport.requestHealthSettings();
-        while(true){valid(mac,token);state=transport.healthSettings();if(state.connected&&!state.busy)break;if(SystemClock.elapsedRealtime()>=until)throw new IOException("SYNC_BUSY");Thread.sleep(100);}
-        Map<HealthSetting,Integer> goals=new EnumMap<>(HealthSetting.class);goals.putAll(state.values);
-        long connection=transport.healthConnection();CountDownLatch done=new CountDownLatch(1);boolean[] ok={false};byte[][] body={null};
-        if(!transport.readHealthHistory(request,(success,bytes,msg)->{ok[0]=success;body[0]=bytes;done.countDown();}))throw new IOException("SYNC_BUSY");
-        while(!done.await(100,TimeUnit.MILLISECONDS)){valid(mac,token);if(SystemClock.elapsedRealtime()>=until)throw new IOException("SYNC_TIMEOUT");}
-        valid(mac,token);if(!ok[0]||connection!=transport.healthConnection())throw new IOException("SYNC_REPLY_FAILED");return new Received(body[0],goals);
+        HealthChannelReader.Result result=HealthChannelReader.read(context,until,deadline->{valid(mac,token);if(SystemClock.elapsedRealtime()>=deadline)throw new IOException("SYNC_TIMEOUT");},reply->transport.readHealthHistory(request,reply));
+        if(!result.accepted)throw new IOException("SYNC_REPLY_FAILED");return new Received(result.bytes,result.goals);
     }
     private void window(String mac,int token,HealthSyncProtocol.Kind kind,int start,int end,long limit)throws Exception{
         HealthArchive archive=HealthArchive.get(context);int cursor=start;

@@ -23,9 +23,8 @@ public final class OsaAnalysisRepository {
   }if(!complete)throw new IOException("OSA_INPUT_PAGE_LIMIT");guard(c,device,cancel,deadline);try(OsaInputStore store=new OsaInputStore(c)){store.commit(device,"sensor",from,to,pages);}
  }
  private static byte[] read(Context c,String device,HealthSyncProtocol.Request request,java.util.function.BooleanSupplier cancel,long deadline)throws Exception{
-  RfcommWearTransport t=RfcommWearTransport.getInstance(c);long until=Math.min(deadline,android.os.SystemClock.elapsedRealtime()+30000);java.util.concurrent.CountDownLatch done=new java.util.concurrent.CountDownLatch(1);byte[][] bytes={null};boolean[] accepted={false};long generation=-1;boolean queued=false;
-  while(!queued){guard(c,device,cancel,until);OafHealthChannel.Snapshot state=t.healthSettings();if(!state.connected&&!state.busy)t.requestHealthSettings();else if(state.connected&&!state.busy){generation=t.healthConnection();queued=t.readHealthHistory(request,(ok,body,message)->{accepted[0]=ok;bytes[0]=body;done.countDown();});}if(!queued)Thread.sleep(100);}
-  while(!done.await(100,java.util.concurrent.TimeUnit.MILLISECONDS))guard(c,device,cancel,until);guard(c,device,cancel,deadline);if(!accepted[0]||generation!=t.healthConnection()||bytes[0]==null)throw new IOException("OSA_INPUT_RESPONSE");return bytes[0];
+  RfcommWearTransport t=RfcommWearTransport.getInstance(c);long until=Math.min(deadline,android.os.SystemClock.elapsedRealtime()+30000);
+  HealthChannelReader.Result result=HealthChannelReader.read(c,until,limit->guard(c,device,cancel,limit),reply->t.readHealthHistory(request,reply));if(!result.accepted)throw new IOException("OSA_INPUT_RESPONSE");return result.bytes;
  }
  public static OsaAnalysisInput load(Context context,String device,LocalDate date)throws Exception{
   return load(context,new OsaAnalysisScope(device,date,ZoneId.systemDefault()));

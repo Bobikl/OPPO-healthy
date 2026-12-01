@@ -65,8 +65,8 @@ final class OsaAnalysisInput {int oxygenSeconds,sleepMinutes,sensorMinutes;long 
 final class OsaSnoreInput {static Object load(Context c,String d,long a,long b){return null;}}
 final class OsaRiskAdapter {static com.heytap.health.sleep.formula.formula.result.OsaResultBean watch(String m,OsaAnalysisInput i,Object s){return null;}static boolean valid(com.heytap.health.sleep.formula.formula.result.OsaResultBean r){return false;}}
 final class OsaInputStore implements AutoCloseable {OsaInputStore(Context c){}void commit(String d,String kind,int a,int b,List<OsaWatchProtocol.Samples> s){}public void close(){}}
-final class RfcommWearTransport {static final RfcommWearTransport instance=new RfcommWearTransport();static boolean changeGeneration;static byte[] response;long generation=1;static RfcommWearTransport getInstance(Context c){return instance;}OafHealthChannel.Snapshot healthSettings(){return new OafHealthChannel.Snapshot(true,false);}void requestHealthSettings(){}long healthConnection(){return generation;}boolean readOsa(OsaWatchProtocol.Request r,OafHealthChannel.ReadResult cb){cb.done(true,response,"");if(changeGeneration)generation++;return true;}}
-final class OafHealthChannel {interface ReadResult{void done(boolean ok,byte[] body,String detail);}static class Snapshot {boolean connected,busy;Snapshot(boolean c,boolean b){connected=c;busy=b;}}}
+final class RfcommWearTransport {static final RfcommWearTransport instance=new RfcommWearTransport();static boolean changeGeneration,notReady,busy;static int refreshes;static byte[] response;long generation=1;static RfcommWearTransport getInstance(Context c){return instance;}OafHealthChannel.Snapshot healthSettings(){return new OafHealthChannel.Snapshot(!notReady,busy);}void requestHealthSettings(){refreshes++;notReady=false;}long healthConnection(){return generation;}boolean readOsa(OsaWatchProtocol.Request r,OafHealthChannel.SleepReply cb){cb.complete(true,response,"");if(changeGeneration)generation++;return true;}}
+final class OafHealthChannel {interface SleepReply{void complete(boolean ok,byte[] body,String detail);}static class Snapshot {final Map<HealthSetting,Integer> values=new EnumMap<>(HealthSetting.class);boolean connected,busy;Snapshot(boolean c,boolean b){connected=c;busy=b;values.put(HealthSetting.STEP,5000);}}}
 ''',
 }
 files = []
@@ -80,9 +80,10 @@ for name, text in stubs.items():
 classes = BUILD / "classes"
 classes.mkdir(exist_ok=True)
 classpath = os.pathsep.join(map(str, [JSON, SDK, ROOT / "tests/build", ROOT / "official-account/compile-only-api.jar", ROOT / "official-osa/compile-only-api.jar"]))
-actual = [SOURCE / (name + ".java") for name in ("CloudHttp", "CloudNativeProducer", "HealthArchive", "OfficialSettingsClient", "AccountSdk", "OsaLocalAnalysis", "OsaWatchSync")]
-subprocess.run([str(JAVA / "javac.exe"), "-J-Dfile.encoding=UTF-8", "-encoding", "UTF-8", "-cp", classpath, "-d", str(classes), *files, *map(str, actual), str(ROOT / "tests/DefensiveRegressionTest.java")], check=True)
+actual = [SOURCE / (name + ".java") for name in ("CloudHttp", "CloudNativeProducer", "HealthArchive", "OfficialSettingsClient", "AccountSdk", "OsaLocalAnalysis", "OsaWatchSync", "HealthChannelReader")]
+subprocess.run([str(JAVA / "javac.exe"), "-J-Dfile.encoding=UTF-8", "-encoding", "UTF-8", "-cp", classpath, "-d", str(classes), *files, *map(str, actual), str(ROOT / "tests/DefensiveRegressionTest.java"), str(ROOT / "tests/HealthChannelReaderTest.java")], check=True)
 subprocess.run([str(JAVA / "java.exe"), "-Dfile.encoding=UTF-8", "-cp", str(classes) + os.pathsep + classpath, "com.example.opponotificationrelay.DefensiveRegressionTest"], check=True, timeout=25)
+subprocess.run([str(JAVA / "java.exe"), "-Dfile.encoding=UTF-8", "-cp", str(classes) + os.pathsep + classpath, "com.example.opponotificationrelay.HealthChannelReaderTest"], check=True, timeout=15)
 
 resource_stubs = {
     "com/example/opponotificationrelay/ResourceFixtures.java": "package com.example.opponotificationrelay;final class OfficialUiScale {static float density(android.content.Context c){return 1;}}",

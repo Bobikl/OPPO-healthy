@@ -1,0 +1,11 @@
+{
+ "id":"20261201-health-channel-reader","goal":"统一健康归档与 OSA 的通道就绪、响应等待及代次校验",
+ "kind":"runtime","risk":"medium","domains":["D02","D04","D06"],
+ "scope":["standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthChannelReader.java","standalone-relay/app/src/main/java/com/example/opponotificationrelay/HealthSyncManager.java","standalone-relay/app/src/main/java/com/example/opponotificationrelay/OsaAnalysisRepository.java","standalone-relay/app/src/main/java/com/example/opponotificationrelay/OsaWatchSync.java","standalone-relay/tests/HealthChannelReaderTest.java","standalone-relay/tests/run_defensive_tests.py","docs/engineering/audits/FINDINGS.md","docs/engineering/changes/20261201-health-channel-reader.json"],
+ "acceptance":["三个消费者使用同一就绪／排队拒绝重试／有界等待实现，不新增蓝牙连接", "响应必须属于提交时的连接代次，取消与超时不进入数据提交，迟到响应不污染下一次读取", "原始包解析、分页上限、来源及单位不变；25 秒和 30 秒请求预算保留", "通道竞争、取消、缺响应、重连、拒绝、空包及线程中断通过生产代码测试，全部回归和 Android 编译通过"],
+ "invariants":["不改变通知发送与蓝牙连接所有权", "不修改协议、写入范围、原始健康值或云确认规则", "不操作设备，保留既有同步工作"],
+ "impact":["HealthSyncManager 保留同步代次及设备守卫，收到的目标值和包使用同一次提交快照", "OsaAnalysisRepository 保留冻结 Scope 与最终提交守卫，OsaWatchSync 保留响应错误详情与取消错误码", "相同通道忙碌时在原预算内重试提交，不开无界队列；中断保留线程标志", "数据提交仍分别由 HealthArchive、HealthMetricsStore、OfficialHistoryStore 和 CloudStore 拥有，不把多库写入宣称为单一事务"],
+ "rollback":"回退本批三个调用者和共同读取类；无格式、配置或数据库迁移",
+ "review":"self_review；三个消费者及 RfcommWearTransport/OafHealthChannel 的单通道入口核对，无独立评审者",
+ "required_checks":["self","host","home"],"deferred":["用户暂缓真实手表竞争、重连及发布验收", "其余页面展示状态和绘制后端渐进整改，不宣称各卡完全相同"]
+}
